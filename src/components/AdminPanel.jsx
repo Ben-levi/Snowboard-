@@ -4,6 +4,9 @@ import { MEMBER_FIELDS, TRIP_FIELDS } from '../data/infoFields.js';
 import { hashPassword, MIN_PASSWORD } from '../lib/admin.js';
 import { newId } from '../lib/groups.js';
 import { sortMessages } from '../lib/tripInfo.js';
+import { MAX_TEXT, MAX_TITLE, moveSlide, nextOrder, sortSlides } from '../lib/banner.js';
+import { DEFAULT_COUNTDOWN } from '../lib/countdown.js';
+import { shrinkImage } from '../lib/images.js';
 import { store } from '../lib/store/index.js';
 import Avatar from './Avatar.jsx';
 import FieldsForm from './FieldsForm.jsx';
@@ -27,7 +30,7 @@ function TripSection({ tripCode, trip, onToast }) {
       <FieldsForm
         key={trip.updatedAt}
         fields={fields}
-        values={{ ...trip.info, name: trip.name }}
+        values={{ ...trip.info, name: trip.name, countdownAt: trip.info?.countdownAt || DEFAULT_COUNTDOWN }}
         onSave={async ({ name, ...info }) => {
           await store.updateTripInfo(tripCode, info);
           if (name && name !== trip.name) await store.updateTrip(tripCode, { name });
@@ -160,6 +163,136 @@ function PeopleSection({ tripCode, members, me, onToast }) {
   );
 }
 
+// Picks a photo and shrinks it; reports the data URL (or an error toast).
+function PhotoPicker({ label, onPick, onToast }) {
+  const [busy, setBusy] = useState(false);
+  return (
+    <label className={`btn btn-small photo-pick${busy ? ' busy' : ''}`}>
+      {busy ? t.admin.shrinking : label}
+      <input
+        type="file"
+        accept="image/*"
+        hidden
+        disabled={busy}
+        onChange={async (e) => {
+          const file = e.target.files?.[0];
+          e.target.value = '';
+          if (!file) return;
+          setBusy(true);
+          try {
+            onPick(await shrinkImage(file));
+          } catch {
+            onToast(t.admin.imageFailed);
+          } finally {
+            setBusy(false);
+          }
+        }}
+      />
+    </label>
+  );
+}
+
+const saveError = (e, onToast) =>
+  onToast(e?.code === 'permission-denied' ? t.admin.rulesNeeded : t.toast.failed(e?.message ?? String(e)));
+
+function SlideRow({ tripCode, slide, first, last, onMove, onToast }) {
+  const [title, setTitle] = useState(slide.title ?? '');
+  const [text, setText] = useState(slide.text ?? '');
+  const changed = title.trim() !== (slide.title ?? '') || text.trim() !== (slide.text ?? '');
+  const update = (patch) => store.updateSlide(tripCode, slide.id, patch).catch((e) => saveError(e, onToast));
+
+  return (
+    <li className="slide-row">
+      <div className="slide-thumb">{slide.image ? <img src={slide.image} alt="" /> : <span aria-hidden>🏔️</span>}</div>
+      <div className="slide-fields">
+        <input value={title} maxLength={MAX_TITLE} placeholder={t.admin.slideTitle} aria-label={t.admin.slideTitle} onChange={(e) => setTitle(e.target.value)} />
+        <input value={text} maxLength={MAX_TEXT} placeholder={t.admin.slideText} aria-label={t.admin.slideText} onChange={(e) => setText(e.target.value)} />
+        <div className="row-actions">
+          {changed && (
+            <button className="btn btn-small btn-primary" onClick={() => update({ title: title.trim(), text: text.trim() })}>{t.save}</button>
+          )}
+          <PhotoPicker label={slide.image ? t.admin.changePhoto : t.admin.choosePhoto} onPick={(image) => update({ image })} onToast={onToast} />
+          {slide.image && <button className="btn btn-small" onClick={() => update({ image: '' })}>{t.admin.removePhoto}</button>}
+          <button className="btn btn-small" disabled={first} onClick={() => onMove(-1)} aria-label={t.admin.moveUp}>↑</button>
+          <button className="btn btn-small" disabled={last} onClick={() => onMove(1)} aria-label={t.admin.moveDown}>↓</button>
+          <button
+            className="btn btn-small btn-danger"
+            onClick={() => window.confirm(t.admin.confirmDeleteSlide) && store.deleteSlide(tripCode, slide.id).catch((e) => saveError(e, onToast))}
+          >
+            {t.delete}
+          </button>
+        </div>
+      </div>
+    </li>
+  );
+}
+
+function BannerSection({ tripCode, banner, onToast }) {
+  const slides = sortSlides(banner);
+  const [title, setTitle] = useState('');
+  const [text, setText] = useState('');
+  const [image, setImage] = useState('');
+  const [busy, setBusy] = useState(false);
+  const ok = title.trim() || text.trim();
+
+  async function move(id, dir) {
+    try {
+      for (const { id: sid, order } of moveSlide(slides, id, dir)) await store.updateSlide(tripCode, sid, { order });
+    } catch (e) {
+      saveError(e, onToast);
+    }
+  }
+
+  return (
+    <Section title={t.admin.banner} open>
+      <p className="muted small">{t.admin.bannerHint}</p>
+      {!slides.length && <p className="muted small">{t.admin.noSlides}</p>}
+      <ul className="slide-list">
+        {slides.map((s, i) => (
+          <SlideRow
+            key={s.id}
+            tripCode={tripCode}
+            slide={s}
+            first={i === 0}
+            last={i === slides.length - 1}
+            onMove={(dir) => move(s.id, dir)}
+            onToast={onToast}
+          />
+        ))}
+      </ul>
+      <form
+        className="slide-new"
+        onSubmit={async (e) => {
+          e.preventDefault();
+          if (!ok) return;
+          setBusy(true);
+          try {
+            await store.addSlide(tripCode, { title: title.trim(), text: text.trim(), image, order: nextOrder(slides) });
+            setTitle('');
+            setText('');
+            setImage('');
+            onToast(t.toast.saved);
+          } catch (err) {
+            saveError(err, onToast);
+          } finally {
+            setBusy(false);
+          }
+        }}
+      >
+        <div className="slide-thumb">{image ? <img src={image} alt="" /> : <span aria-hidden>🏔️</span>}</div>
+        <div className="slide-fields">
+          <input value={title} maxLength={MAX_TITLE} placeholder={t.admin.slideTitle} aria-label={t.admin.slideTitle} onChange={(e) => setTitle(e.target.value)} />
+          <input value={text} maxLength={MAX_TEXT} placeholder={t.admin.slideText} aria-label={t.admin.slideText} onChange={(e) => setText(e.target.value)} />
+          <div className="row-actions">
+            <PhotoPicker label={image ? t.admin.changePhoto : t.admin.choosePhoto} onPick={setImage} onToast={onToast} />
+            <button className="btn btn-small btn-primary" disabled={!ok || busy}>+ {t.admin.addSlide}</button>
+          </div>
+        </div>
+      </form>
+    </Section>
+  );
+}
+
 function PasswordSection({ tripCode, onChanged, onToast }) {
   const [pw, setPw] = useState('');
   const [pw2, setPw2] = useState('');
@@ -199,13 +332,14 @@ function PasswordSection({ tripCode, onChanged, onToast }) {
   );
 }
 
-export default function AdminPanel({ tripCode, trip, members, messages, me, setAdmin, onLogout, onToast }) {
+export default function AdminPanel({ tripCode, trip, members, messages, banner, me, setAdmin, onLogout, onToast }) {
   return (
     <div className="admin">
       <div className="admin-top">
         <h1>{t.admin.title}</h1>
         <button className="btn btn-small" onClick={onLogout}>{t.admin.logout}</button>
       </div>
+      <BannerSection tripCode={tripCode} banner={banner} onToast={onToast} />
       <TripSection tripCode={tripCode} trip={trip} onToast={onToast} />
       <ChecklistSection tripCode={tripCode} trip={trip} />
       <MessagesSection tripCode={tripCode} messages={messages} />

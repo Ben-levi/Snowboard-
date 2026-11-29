@@ -2,9 +2,14 @@
 
 A shared trip board for a group ski/snowboard trip to Andorra: one list, flights, weather and everyone's details in one place. The UI is in **Hebrew** (right-to-left); all strings live in [`src/i18n/he.js`](src/i18n/he.js).
 
+At the top of every page:
+
+- **Banner (באנר):** the manager's slides: a title, a line of text and a photo. They change every 6 seconds (not when the viewer has reduced motion on), can be swiped on phones, and pause under the mouse. The manager adds, edits, reorders and deletes them in the admin panel; photos are shrunk in the browser (≤1200 px, about 150-250 KB) and stored with the slide in Firestore, so no paid Storage is needed. Without slides it shows the trip name over drawn mountains.
+- **Countdown:** a flip clock (days, hours, minutes, seconds) to the trip's start. It counts to 24 January 2027, 00:00 Israel time, until the manager sets another moment in the trip details ("ספירה לאחור עד").
+
 The first page, **הטיול** (the trip), is everything the crew shares:
 
-- **Trip header:** name, resort, dates and a countdown, plus the logistics the admin fills in (lodging, meeting point, emergency contact, notes). Two chips show your next flight and how many list items are on you, and links jump to each section.
+- **Trip header:** name, resort and dates, plus the logistics the admin fills in (lodging, meeting point, emergency contact, notes). Two chips show your next flight and how many list items are on you, and links jump to each section.
 - **Shared list (רשימה משותפת):** split into groups such as documents, apartment, car or shared gear. Anyone can add a group or an item, tick it off, tap "אני לוקח/ת" to take it on, or tap the item to add a note or hand it to someone else. Filters show everything, what's still open, or only what's on you.
 - **Weather (מזג האוויר באנדורה):** live conditions and a 7-day outlook for Pas de la Casa from [Open-Meteo](https://open-meteo.com) (free, no API key, refreshed every 30 minutes), plus the snow on the ground at the town's lowest point (the north-east end by the French border, ~2,050 m, found from the baked terrain and OSM buildings). That depth is Open-Meteo's model estimate, not a measuring station. The background snow follows the weather.
 - **Webcams (מצלמות):** feratel's live player for the cameras at Pas de la Casa, Coll Blanc and Grau Roig (`src/data/webcams.js`), one at a time, with a button to open the camera's own page full screen. The player addresses are the embed links feratel publishes on each camera page.
@@ -41,7 +46,7 @@ Without Firebase config the app runs in **demo mode**. Data stays in your browse
 1. Create a project at <https://console.firebase.google.com> (the free Spark plan is plenty).
 2. **Build → Authentication → Sign-in method** → enable **Anonymous**.
 3. **Build → Firestore Database** → create a database (production mode).
-4. **Firestore → Rules** → paste the contents of [`firestore.rules`](firestore.rules) → Publish. Paste them again whenever the file changes. Notes need the current rules to save their author; with older rules they're saved without one.
+4. **Firestore → Rules** → paste the contents of [`firestore.rules`](firestore.rules) → Publish. Paste them again whenever the file changes. Notes need the current rules to save their author (with older rules they're saved without one), and banner slides need them at all: with older rules the banner stays empty and saving a slide says the rules need updating.
 5. **Project settings → Your apps → Web app (`</>`)** → register an app and copy its config values.
 6. Locally: copy `.env.example` to `.env.local` and fill in the values.
 

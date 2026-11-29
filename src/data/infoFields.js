@@ -8,6 +8,7 @@ export const TRIP_FIELDS = [
   field('resort'),
   field('dateFrom', 'date', { half: true }),
   field('dateTo', 'date', { half: true }),
+  field('countdownAt', 'datetime-local'),
   field('lodging'),
   field('meetingPoint'),
   field('emergencyContact'),

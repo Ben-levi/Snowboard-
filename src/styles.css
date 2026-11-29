@@ -457,7 +457,7 @@ input, select, textarea { font: inherit; color: inherit; }
 .admin-badge { font-size: 0.85rem; }
 .empty-card { text-align: center; max-width: 520px; margin: 0 auto; }
 .field textarea { resize: vertical; }
-.field input[type='tel'], .field input[type='date'] { direction: ltr; text-align: end; }
+.field input[type='tel'], .field input[type='date'], .field input[type='datetime-local'] { direction: ltr; text-align: end; }
 
 .fields-grid { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 0 12px; }
 .fields-grid .field { grid-column: 1 / -1; margin: 6px 0; }
@@ -739,3 +739,87 @@ a.btn { text-decoration: none; display: inline-flex; align-items: center; }
 .mine-tab, .my-lists { display: flex; flex-direction: column; gap: 14px; max-width: 720px; margin: 0 auto; width: 100%; }
 .mine-tab:has(.gear-view) { max-width: none; }
 .show-3d { align-self: center; }
+
+/* ---- Hero: manager's banner slides + flip-clock countdown, above the tabs on every page ---- */
+.hero {
+  position: relative; border-radius: var(--radius); overflow: hidden; margin-bottom: 14px;
+  border: 1px solid var(--card-border); box-shadow: var(--shadow); background: var(--card);
+}
+.hero-slides { position: relative; height: 200px; background: linear-gradient(165deg, #3a5f96 0%, #1b2a44 55%, #10151f 100%); }
+@media (min-width: 900px) { .hero-slides { height: 260px; } }
+.hero-slide { position: absolute; inset: 0; opacity: 0; transition: opacity 0.8s ease; }
+.hero-slide.on { opacity: 1; }
+.hero-slide img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.hero-mountains { position: absolute; inset: auto 0 0 0; width: 100%; height: 75%; }
+.hero-text {
+  position: absolute; inset: auto 0 0 0; padding: 48px 18px 30px;
+  background: linear-gradient(to top, rgba(5, 7, 10, 0.78), rgba(5, 7, 10, 0));
+}
+.hero-text h2 { margin: 0; font-size: 1.45rem; color: #fff; text-shadow: 0 2px 10px rgba(0, 0, 0, 0.5); }
+.hero-text p { margin: 4px 0 0; color: rgba(255, 255, 255, 0.88); line-height: 1.45; text-shadow: 0 1px 6px rgba(0, 0, 0, 0.6); }
+.hero-dots { position: absolute; bottom: 10px; left: 50%; transform: translateX(-50%); display: flex; gap: 6px; }
+.hero-dots button {
+  width: 8px; height: 8px; padding: 0; border-radius: 50%; border: none; cursor: pointer;
+  background: rgba(255, 255, 255, 0.45);
+}
+.hero-dots button.on { background: #fff; width: 20px; border-radius: 4px; }
+.hero-clock { padding: 14px 12px 12px; }
+
+/* Flip clock */
+.flip-row { display: flex; justify-content: center; gap: 10px; }
+.flip-unit { display: flex; flex-direction: column; align-items: center; gap: 6px; }
+.flip-card {
+  --h: 62px;
+  position: relative; height: var(--h); width: calc(var(--digits) * 0.62em + 18px);
+  font-size: 2.35rem; font-weight: 700; font-variant-numeric: tabular-nums; color: #f4f1ea;
+  perspective: 320px; border-radius: 8px; box-shadow: 0 6px 14px rgba(0, 0, 0, 0.45);
+}
+.flip-half { position: absolute; left: 0; right: 0; height: 50%; overflow: hidden; backface-visibility: hidden; }
+.flip-half span { display: block; height: var(--h); line-height: var(--h); text-align: center; }
+.flip-top { top: 0; border-radius: 8px 8px 0 0; background: linear-gradient(#2c3038, #23262d); transform-origin: bottom; }
+.flip-bottom { bottom: 0; border-radius: 0 0 8px 8px; background: linear-gradient(#1d2026, #191b20); transform-origin: top; }
+.flip-bottom span { transform: translateY(-50%); }
+/* the hinge: a dark line across the middle with a pin on each side */
+.flip-card::after {
+  content: ''; position: absolute; left: 0; right: 0; top: calc(50% - 1px); height: 2px; z-index: 5;
+  background: rgba(0, 0, 0, 0.7);
+}
+.flip-card::before {
+  content: ''; position: absolute; left: -3px; right: -3px; top: calc(50% - 4px); height: 8px; z-index: 6;
+  background:
+    radial-gradient(circle at 3px 4px, #5a5f69 2.5px, transparent 3px),
+    radial-gradient(circle at calc(100% - 3px) 4px, #5a5f69 2.5px, transparent 3px);
+}
+.flap-down { z-index: 3; animation: flap-down 0.3s ease-in forwards; }
+.flap-up { z-index: 3; transform: rotateX(90deg); animation: flap-up 0.3s ease-out 0.3s forwards; }
+@keyframes flap-down { to { transform: rotateX(-90deg); } }
+@keyframes flap-up { to { transform: rotateX(0); } }
+.flip-label { font-size: 0.72rem; font-weight: 600; color: var(--muted); letter-spacing: 0.04em; }
+.flip-caption { margin: 10px 0 0; text-align: center; font-size: 0.85rem; color: var(--muted); }
+.flip-done { text-align: center; font-size: 1.4rem; font-weight: 700; color: var(--brand-ink); padding: 8px 0; }
+@media (max-width: 380px) { .flip-card { --h: 54px; font-size: 2rem; } .flip-row { gap: 7px; } }
+@media (min-width: 900px) {
+  .flip-card { --h: 92px; font-size: 3.5rem; border-radius: 10px; }
+  .flip-row { gap: 16px; }
+  .flip-label { font-size: 0.85rem; }
+  .hero-clock { padding: 18px 12px 14px; }
+}
+
+/* Admin: banner slides */
+.slide-list { list-style: none; margin: 10px 0; padding: 0; display: flex; flex-direction: column; gap: 10px; }
+.slide-row, .slide-new { display: flex; gap: 10px; align-items: flex-start; }
+.slide-new { border-top: 1px solid var(--line); padding-top: 12px; }
+.slide-thumb {
+  flex: none; width: 96px; aspect-ratio: 16 / 10; border-radius: 10px; overflow: hidden; background: var(--surface);
+  display: flex; align-items: center; justify-content: center; font-size: 1.4rem;
+}
+.slide-thumb img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.slide-fields { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 6px; }
+.slide-fields input {
+  padding: 8px 10px; border-radius: 10px; border: 1px solid var(--line); background: var(--surface); outline: none; min-width: 0;
+}
+.slide-fields input:focus { border-color: var(--brand); }
+.slide-fields .row-actions { justify-content: flex-start; flex-wrap: wrap; margin-top: 0; }
+.photo-pick { cursor: pointer; }
+.photo-pick.busy { opacity: 0.6; cursor: progress; }
+@media (max-width: 480px) { .slide-thumb { width: 72px; } }

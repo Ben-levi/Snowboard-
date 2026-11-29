@@ -1,7 +1,7 @@
 import { newId } from '../groups.js';
 import { seedDemoTrip } from './demoSeed.js';
 
-const EMPTY = () => ({ trip: null, members: {}, requests: {}, groups: {}, messages: {} });
+const EMPTY = () => ({ trip: null, members: {}, requests: {}, groups: {}, messages: {}, banner: {} });
 
 // Demo-mode store: same interface as the Firestore adapter, persisted to localStorage.
 // Listeners fire on local writes and on writes from other tabs (via the storage event).
@@ -101,8 +101,8 @@ export function createLocalAdapter() {
     // Demo trips come with sample friends, groups and a welcome message to explore.
     async createTrip(code, { name, adminHash, demo = false }) {
       const now = Date.now();
-      const { info, members, groups, messages } = seedDemoTrip(now);
-      save(code, { ...EMPTY(), members, groups, messages, trip: { name, adminHash, demo, info, createdAt: now, updatedAt: now } });
+      const { info, members, groups, messages, banner } = seedDemoTrip(now);
+      save(code, { ...EMPTY(), members, groups, messages, banner, trip: { name, adminHash, demo, info, createdAt: now, updatedAt: now } });
     },
 
     listenTrip: (code, cb) => subscribe(code, () => structuredClone(tripOf(code)), cb),
@@ -181,6 +181,12 @@ export function createLocalAdapter() {
     addMessage: async (code, { text, pinned, by }) => add(code, 'messages', { text, pinned: Boolean(pinned), ...(by ? { by } : {}) }),
     updateMessage: async (code, id, value) => patch(code, 'messages', id, value),
     deleteMessage: async (code, id) => remove(code, 'messages', id),
+
+    // ---- Banner slides ----
+    listenBanner: (code, cb) => listen(code, 'banner', cb),
+    addSlide: async (code, { title, text, image, order }) => add(code, 'banner', { title, text, image, order }),
+    updateSlide: async (code, id, value) => patch(code, 'banner', id, value),
+    deleteSlide: async (code, id) => remove(code, 'banner', id),
 
     // ---- Borrow requests ----
     listenRequests: (code, cb) => listen(code, 'requests', cb),
