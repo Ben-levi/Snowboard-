@@ -7,6 +7,21 @@ export const WEATHER_URL = ({ lat, lon, elevation } = PAS_DE_LA_CASA) =>
   '&current=temperature_2m,apparent_temperature,weather_code,wind_speed_10m,snowfall,is_day' +
   '&daily=weather_code,temperature_2m_max,temperature_2m_min,snowfall_sum,wind_speed_10m_max';
 
+// The lowest buildings of Pas de la Casa town, at its north-east end by the French border. Found from the baked
+// terrain and OpenStreetMap buildings in public/resort/pas-de-la-casa (the ground there is ~2,050 m).
+export const TOWN_LOW_POINT = { lat: 42.5466, lon: 1.7352, elevation: 2050 };
+
+// Snow on the ground (Open-Meteo's snow_depth, a model estimate in metres) at the town's low point.
+export const SNOW_DEPTH_URL = ({ lat, lon, elevation } = TOWN_LOW_POINT) =>
+  'https://api.open-meteo.com/v1/forecast' +
+  `?latitude=${lat}&longitude=${lon}&elevation=${elevation}&timezone=auto&forecast_days=1&current=snow_depth`;
+
+// Centimetres, or null when the response has no depth.
+export function parseSnowDepth(json) {
+  const m = json?.current?.snow_depth;
+  return Number.isFinite(m) ? Math.max(0, Math.round(m * 100)) : null;
+}
+
 // WMO weather codes -> emoji, Hebrew label and a coarse kind used by the snow effects.
 const CODES = [
   [[0], '☀️', 'שמיים בהירים', 'clear'],
@@ -71,7 +86,7 @@ export function dayVerdict(day) {
   return { emoji: '🙂', label: 'סביר' };
 }
 
-const CACHE_KEY = 'snowcrew:weather:v1';
+const CACHE_KEY = 'snowcrew:weather:v3';
 const TTL = 30 * 60 * 1000;
 
 function readCache(now) {
@@ -88,9 +103,19 @@ function readCache(now) {
 export async function fetchWeather({ fetchImpl = fetch, now = Date.now(), signal } = {}) {
   const cached = readCache(now);
   if (cached) return cached;
-  const res = await fetchImpl(WEATHER_URL(), { signal });
+  // The snow depth is a second, optional request: if it fails the rest of the weather still shows.
+  const [res, depthRes] = await Promise.all([
+    fetchImpl(WEATHER_URL(), { signal }),
+    fetchImpl(SNOW_DEPTH_URL(), { signal }).catch(() => null),
+  ]);
   if (!res.ok) throw new Error(`weather ${res.status}`);
-  const data = parseWeather(await res.json());
+  let snowDepth = null;
+  try {
+    if (depthRes?.ok) snowDepth = parseSnowDepth(await depthRes.json());
+  } catch {
+    /* no depth this time */
+  }
+  const data = { ...parseWeather(await res.json()), snowDepth, fetchedAt: now };
   try {
     localStorage.setItem(CACHE_KEY, JSON.stringify({ at: now, data }));
   } catch {
