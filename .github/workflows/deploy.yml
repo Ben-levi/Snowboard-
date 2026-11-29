@@ -3,6 +3,11 @@ name: Deploy to GitHub Pages
 on:
   push:
     branches: [main]
+  # Fresh webcam stills twice a day: 09:30 and 14:30 UTC are 10:30 and 15:30 in Andorra in winter
+  # (an hour later in summer). The capture script itself skips the dark.
+  schedule:
+    - cron: '30 9 * * *'
+    - cron: '30 14 * * *'
   workflow_dispatch:
 
 permissions:
@@ -25,6 +30,10 @@ jobs:
           cache: npm
       - run: npm ci
       - run: npm test
+      - name: Webcam stills
+        run: |
+          command -v ffmpeg >/dev/null || (sudo apt-get update -qq && sudo apt-get install -y -qq --no-install-recommends ffmpeg)
+          node tools/webcams/capture.mjs --out public/webcams --previous "https://${GITHUB_REPOSITORY_OWNER,,}.github.io/${GITHUB_REPOSITORY#*/}/"
       - run: npm run build
         env:
           VITE_FIREBASE_API_KEY: ${{ secrets.VITE_FIREBASE_API_KEY }}
