@@ -7,9 +7,10 @@ import NotesCard from './NotesCard.jsx';
 import PeopleCard, { InfoList } from './PeopleCard.jsx';
 import SharedList from './SharedList.jsx';
 import WeatherCard from './WeatherCard.jsx';
+import WebcamsCard from './WebcamsCard.jsx';
 
 const T = t.trip;
-const JUMPS = ['list', 'flights', 'weather', 'notes', 'people'];
+const JUMPS = ['list', 'flights', 'weather', 'webcams', 'notes', 'people'];
 
 function Countdown({ info }) {
   const p = tripPhase(info.dateFrom, info.dateTo);
@@ -88,6 +89,7 @@ export default function HomeView({ tripCode, trip, me, members, groups, messages
       </div>
       <div className="col col-side">
         <WeatherCard id="weather" weather={weather} />
+        <WebcamsCard id="webcams" />
         <FlightsCard id="flights" tripCode={tripCode} trip={trip} me={me} members={members} />
         <NotesCard id="notes" tripCode={tripCode} messages={messages} me={me} members={members} isAdmin={isAdmin} onToast={onToast} />
       </div>

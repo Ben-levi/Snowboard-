@@ -27,7 +27,7 @@ export const t = {
 
   // The first page: everything the crew shares.
   trip: {
-    jump: { list: 'רשימה', flights: 'טיסות', weather: 'מזג אוויר', notes: 'פתקים', people: 'אנשים' },
+    jump: { list: 'רשימה', flights: 'טיסות', weather: 'מזג אוויר', webcams: 'מצלמות', notes: 'פתקים', people: 'אנשים' },
     onMe: (n) => (n === 1 ? 'פריט אחד ברשימה עליך' : `${n} פריטים ברשימה עליך`),
     nextFlight: 'הטיסה הבאה',
     myFlight: 'הטיסה שלי',
@@ -43,6 +43,16 @@ export const t = {
       depth: (cm) => `${cm} ס״מ`,
       depthWhere: (m) => `בנקודה הנמוכה, בגובה ${m} מ׳`,
       today: 'היום',
+    },
+    webcams: {
+      title: 'מצלמות',
+      when: 'מתעדכן פעמיים ביום, באור יום',
+      today: 'היום',
+      yesterday: 'אתמול',
+      live: 'שידור חי ↗',
+      noShot: 'עוד אין תמונה',
+      alt: (name) => `מצלמת ${name}`,
+      credit: 'התמונות מצולמות מהמצלמות של feratel, בשעון אנדורה.',
     },
     flights: {
       title: 'טיסות',

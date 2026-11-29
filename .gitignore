@@ -13,3 +13,6 @@ public/resort/*/light.png
 public/resort/*/farlight.png
 public/resort/*/world.json
 public/resort/*/bots.json
+
+# Webcam stills, taken in the deploy workflow (tools/webcams/capture.mjs)
+public/webcams/
