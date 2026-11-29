@@ -1,7 +1,7 @@
 import { t } from '../i18n/he.js';
 import { flightsOf, nextFlight } from '../lib/flights.js';
 import { myOpenTasks } from '../lib/groups.js';
-import { formatRange, tripPhase } from '../lib/tripInfo.js';
+import { formatRange } from '../lib/tripInfo.js';
 import FlightsCard, { statusText } from './FlightsCard.jsx';
 import NotesCard from './NotesCard.jsx';
 import PeopleCard, { InfoList } from './PeopleCard.jsx';
@@ -11,16 +11,6 @@ import WebcamsCard from './WebcamsCard.jsx';
 
 const T = t.trip;
 const JUMPS = ['list', 'flights', 'weather', 'webcams', 'notes', 'people'];
-
-function Countdown({ info }) {
-  const p = tripPhase(info.dateFrom, info.dateTo);
-  if (p.phase === 'unknown') return null;
-  let text;
-  if (p.phase === 'before') text = t.home.countdown(p.days);
-  else if (p.phase === 'during') text = p.day === 1 ? t.home.today : t.home.during(p.day);
-  else text = t.home.over;
-  return <div className={`countdown phase-${p.phase}`}>{text}</div>;
-}
 
 const jumpTo = (id) => document.getElementById(id)?.scrollIntoView({ behavior: 'smooth', block: 'start' });
 
@@ -46,7 +36,6 @@ function TripHeader({ trip, me, groups, isAdmin, onGoAdmin }) {
           <h1 className="trip-name">{trip.name}</h1>
           {sub && <p className="trip-sub">{sub}</p>}
         </div>
-        <Countdown info={info} />
       </div>
       {(flight || onMe > 0) && (
         <div className="next-up">

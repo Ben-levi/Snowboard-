@@ -25,6 +25,20 @@ export const t = {
   tabs: { home: 'הטיול', mine: 'הציוד שלי', crew: 'דירוג', game: 'משחק', requests: 'בקשות', admin: 'ניהול' },
   crewTabs: { board: 'טבלה', people: 'הציוד של כולם' },
 
+  countdown: {
+    days: 'ימים',
+    hours: 'שעות',
+    minutes: 'דקות',
+    seconds: 'שניות',
+    caption: (date) => `עד היציאה לאנדורה · ${date}`,
+    done: 'יוצאים לדרך! 🏔️',
+    aria: (d, h, m) => `נשארו ${d} ימים, ${h} שעות ו-${m} דקות`,
+  },
+  banner: {
+    label: 'הודעות מהמנהל',
+    goTo: (n) => `הודעה ${n}`,
+  },
+
   // The first page: everything the crew shares.
   trip: {
     jump: { list: 'רשימה', flights: 'טיסות', weather: 'מזג אוויר', webcams: 'מצלמות', notes: 'פתקים', people: 'אנשים' },
@@ -199,10 +213,6 @@ export const t = {
   },
 
   home: {
-    countdown: (days) => (days === 1 ? 'מחר! 🎉' : `עוד ${days} ימים`),
-    today: 'היום! 🎉',
-    during: (day) => `אנחנו בטיול · יום ${day}`,
-    over: 'הטיול נגמר. היה אגדי 🏔️',
     noTripInfo: 'המנהל עוד לא מילא את פרטי הטיול.',
     fillTripInfo: 'למילוי פרטי הטיול',
   },
@@ -334,6 +344,22 @@ export const t = {
     removeMember: 'הסרה מהטיול',
     confirmRemove: (name) => `להסיר את ${name} מהטיול? הציוד והפרטים שלו יימחקו.`,
     password: '🔑 סיסמת מנהל',
+    banner: '🖼️ באנר',
+    bannerHint: 'שקופיות בראש כל עמוד: כותרת, שורת טקסט ותמונה. הן מתחלפות כל כמה שניות.',
+    slideTitle: 'כותרת',
+    slideText: 'טקסט',
+    slidePhoto: 'תמונה',
+    choosePhoto: 'בחירת תמונה',
+    changePhoto: 'החלפת תמונה',
+    removePhoto: 'בלי תמונה',
+    addSlide: 'הוספת שקופית',
+    noSlides: 'אין שקופיות. בלי שקופיות הבאנר מציג את שם הטיול.',
+    moveUp: 'למעלה',
+    moveDown: 'למטה',
+    confirmDeleteSlide: 'למחוק את השקופית?',
+    shrinking: 'מכין תמונה…',
+    imageFailed: 'לא הצלחנו להשתמש בתמונה הזו. נסו תמונה אחרת.',
+    rulesNeeded: 'השמירה נחסמה. צריך להדביק את firestore.rules המעודכן ב-Firebase.',
     newPassword: 'סיסמה חדשה',
     changePassword: 'החלפת סיסמה',
     passwordChanged: 'הסיסמה הוחלפה ✓',
@@ -346,6 +372,7 @@ export const t = {
     lodging: 'לינה',
     meetingPoint: 'נקודת מפגש',
     emergencyContact: 'איש קשר לחירום',
+    countdownAt: 'ספירה לאחור עד (שעון ישראל)',
     notes: 'הערות',
     skiPass: 'סקי פס',
     skiPassFrom: 'סקי פס מתאריך',

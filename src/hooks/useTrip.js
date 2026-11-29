@@ -45,6 +45,7 @@ export function useTrip() {
   const [requests, setRequests] = useState([]);
   const [groups, setGroups] = useState([]);
   const [messages, setMessages] = useState([]);
+  const [banner, setBanner] = useState([]);
   const [error, setError] = useState(null);
 
   useEffect(() => {
@@ -53,6 +54,7 @@ export function useTrip() {
     setMembers(null);
     setGroups([]);
     setMessages([]);
+    setBanner([]);
     setError(null);
     const onError = (e) => setError(e?.message ?? String(e));
     const unsubs = [
@@ -61,6 +63,12 @@ export function useTrip() {
       store.listenRequests(tripCode, (list) => setRequests(list.sort((a, b) => byCreated(b, a))), onError),
       store.listenGroups(tripCode, (list) => setGroups(list.sort(byCreated)), onError),
       store.listenMessages(tripCode, setMessages, onError),
+      // Not fatal: with Firestore rules from before the banner existed, reading it is refused and the
+      // banner just stays empty.
+      store.listenBanner(tripCode, setBanner, (e) => {
+        console.warn('banner:', e?.message ?? e);
+        setBanner([]);
+      }),
     ];
     return () => unsubs.forEach((u) => u());
   }, [tripCode]);
@@ -104,7 +112,7 @@ export function useTrip() {
   const isAdmin = isAdminSession(trip, adminToken);
 
   return {
-    tripCode, trip, members, requests, groups, messages, me, meId, isAdmin, error,
+    tripCode, trip, members, requests, groups, messages, banner, me, meId, isAdmin, error,
     joinTrip, leaveTrip, chooseMe, setAdmin,
   };
 }

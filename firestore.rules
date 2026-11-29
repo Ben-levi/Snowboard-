@@ -46,6 +46,15 @@ service cloud.firestore {
         && (!('by' in d) || shortString(d.by, 40));
     }
 
+    // Banner slides; image is a shrunk JPEG data URL (the app keeps it under ~450 KB).
+    function validSlide(d) {
+      return d.keys().hasOnly(['title', 'text', 'image', 'order', 'createdAt', 'updatedAt'])
+        && shortString(d.title, 60)
+        && shortString(d.text, 200)
+        && shortString(d.image, 450000)
+        && d.order is number;
+    }
+
     match /trips/{code} {
       allow get: if signedIn();
       allow list, delete: if false;
@@ -68,6 +77,12 @@ service cloud.firestore {
       match /messages/{messageId} {
         allow read: if signedIn();
         allow create, update: if signedIn() && validMessage(request.resource.data);
+        allow delete: if signedIn();
+      }
+
+      match /banner/{slideId} {
+        allow read: if signedIn();
+        allow create, update: if signedIn() && validSlide(request.resource.data);
         allow delete: if signedIn();
       }
 

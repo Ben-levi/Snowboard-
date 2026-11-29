@@ -111,5 +111,10 @@ export function seedDemoTrip(now = Date.now()) {
     },
   };
 
-  return { info, members, groups, messages };
+  const banner = {
+    'demo-slide-1': { title: 'ההסעה מברצלונה: 11:30', text: 'נפגשים ליד היציאה של טרמינל 1. מי שמאחר, שיודיע בקבוצה.', image: '', order: 0, createdAt: now, updatedAt: now },
+    'demo-slide-2': { title: 'לא לשכוח ביטוח מודפס', text: 'כל אחד מביא עותק מודפס, גם אם יש בטלפון.', image: '', order: 1, createdAt: now, updatedAt: now },
+  };
+
+  return { info, members, groups, messages, banner };
 }

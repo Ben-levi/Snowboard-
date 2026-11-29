@@ -17,6 +17,7 @@ import { CreateTrip, PickMember, TripCodeForm } from './components/JoinScreen.js
 import RequestsInbox from './components/RequestsInbox.jsx';
 import ShoppingList from './components/ShoppingList.jsx';
 import Snowfall from './components/Snowfall.jsx';
+import Hero from './components/Hero.jsx';
 import { useWeather } from './hooks/useWeather.js';
 import { snowIntensity, windFactor } from './lib/weather.js';
 
@@ -180,7 +181,7 @@ function MeMenu({ tripCode, me, isAdmin, onAdmin, onAdminLogout, onSwitch, onLea
 }
 
 export default function App() {
-  const { tripCode, trip, members, requests, groups, messages, me, isAdmin, error, joinTrip, leaveTrip, chooseMe, setAdmin } =
+  const { tripCode, trip, members, requests, groups, messages, banner, me, isAdmin, error, joinTrip, leaveTrip, chooseMe, setAdmin } =
     useTrip();
   const [tab, setTab] = useState('home');
   const [show3d, setShow3d] = useState(false);
@@ -253,6 +254,7 @@ export default function App() {
     const tabs = TABS.filter((x) => (!x.adminOnly || isAdmin) && (!x.whenUsed || usesRequests || tab === x.id));
     body = (
       <>
+        <Hero trip={trip} slides={banner} />
         <nav className="tabs" aria-label={t.brand}>
           {tabs.map((x) =>
             x.href ? (
@@ -316,6 +318,7 @@ export default function App() {
                 trip={trip}
                 members={members}
                 messages={messages}
+                banner={banner}
                 me={me}
                 setAdmin={setAdmin}
                 onLogout={logoutAdmin}

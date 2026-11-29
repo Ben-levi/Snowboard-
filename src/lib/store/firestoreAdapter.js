@@ -134,6 +134,16 @@ export function createFirestoreAdapter() {
       await deleteDoc(ref(code, 'messages', id));
     },
 
+    // ---- Banner slides ----
+    listenBanner: (code, cb, onError) => listen(col(code, 'banner'), cb, onError),
+    addSlide: (code, { title, text, image, order }) => add(col(code, 'banner'), { title, text, image, order }),
+    updateSlide: (code, id, data) => patch(ref(code, 'banner', id), data),
+
+    async deleteSlide(code, id) {
+      await ready;
+      await deleteDoc(ref(code, 'banner', id));
+    },
+
     // ---- Borrow requests ----
     listenRequests: (code, cb, onError) => listen(col(code, 'requests'), cb, onError),
 
