@@ -7,7 +7,7 @@
 // Writes <out>/<id>.jpg and <out>/webcams.json. In the dark, or when a camera fails, it keeps the
 // still from the last deploy (downloaded from --previous). It never fails the build.
 //
-// For testing: WEBCAM_VIDEO_URL overrides the video address ({id} is replaced by the camera id),
+// For testing: WEBCAM_VIDEO_URL / WEBCAM_PICTURE_URL override the addresses ({id} is the camera id),
 // and WEBCAM_NOW sets the clock (an ISO date).
 
 import { execFile } from 'node:child_process';
@@ -21,7 +21,11 @@ import { isDaylight, mergeManifest, sunElevation } from './lib.mjs';
 const run = promisify(execFile);
 const here = path.dirname(fileURLToPath(import.meta.url));
 const PAS_DE_LA_CASA = { lat: 42.5428, lon: 1.7336 };
-const VIDEO_URL = process.env.WEBCAM_VIDEO_URL || 'https://stsfc001.feratel.com/streams/latest/1/{id}.mp4';
+// The same addresses feratel's own camera pages use (the server answers 400 without dcsdesign).
+const VIDEO_URL = process.env.WEBCAM_VIDEO_URL || 'https://stsfc001.feratel.com/streams/latest/1/{id}.mp4?dcsdesign=WTP_feratel.com';
+// The camera's still picture, used when the video can't be read.
+const PICTURE_URL =
+  process.env.WEBCAM_PICTURE_URL || 'https://wtvpictfc.feratel.com/picture/37/{id}.jpeg?design=noxdesign&dcsdesign=WTP_feratel.com';
 
 function args() {
   const a = process.argv.slice(2);
@@ -41,8 +45,10 @@ async function download(url, file) {
 // One frame from 40% into the clip (the panorama cameras pan, so the start is often a fixed view), 1280 px wide.
 async function grabFrame(video, jpg) {
   const { stdout } = await run('ffprobe', ['-v', 'error', '-show_entries', 'format=duration', '-of', 'csv=p=0', video]);
-  const at = Math.max(0, (Number(stdout.trim()) || 0) * 0.4);
-  await run('ffmpeg', ['-y', '-loglevel', 'error', '-ss', at.toFixed(2), '-i', video, '-frames:v', '1', '-vf', 'scale=1280:-2', '-q:v', '4', jpg]);
+  const duration = Number(stdout.trim()) || 0;
+  // Seeking into a single picture leaves ffmpeg with nothing to encode, so only seek into real clips.
+  const seek = duration > 1 ? ['-ss', (duration * 0.4).toFixed(2)] : [];
+  await run('ffmpeg', ['-y', '-loglevel', 'error', ...seek, '-i', video, '-frames:v', '1', '-vf', 'scale=1280:-2', '-q:v', '4', jpg]);
   const { size } = await fs.stat(jpg);
   if (size < 5_000) throw new Error('frame looks empty');
 }
@@ -86,9 +92,18 @@ async function main() {
         await download(VIDEO_URL.replace('{id}', cam.id), video);
         await grabFrame(video, path.join(out, file));
         fresh[cam.id] = { file, takenAt: now.toISOString() };
-        console.log(`webcam ${cam.id}: new still`);
+        console.log(`webcam ${cam.id}: new still from the video`);
       } catch (e) {
-        console.warn(`webcam ${cam.id}: kept the previous still (${e.message})`);
+        console.warn(`webcam ${cam.id}: video failed (${e.message}), trying the picture`);
+        try {
+          const picture = path.join(tmp, `${cam.id}.jpeg`);
+          await download(PICTURE_URL.replace('{id}', cam.id), picture);
+          await grabFrame(picture, path.join(out, file));
+          fresh[cam.id] = { file, takenAt: now.toISOString() };
+          console.log(`webcam ${cam.id}: new still from the picture`);
+        } catch (e2) {
+          console.warn(`webcam ${cam.id}: kept the previous still (${e2.message})`);
+        }
       }
     }
     await fs.rm(tmp, { recursive: true, force: true });
