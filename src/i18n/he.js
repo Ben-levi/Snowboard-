@@ -39,6 +39,9 @@ export const t = {
       wind: (n) => `רוח ${n} קמ״ש`,
       snowToday: (n) => `${n} ס״מ שלג היום`,
       updated: (time) => `עודכן ${time}`,
+      depthTitle: 'שלג על הקרקע בעיירה',
+      depth: (cm) => `${cm} ס״מ`,
+      depthWhere: (m) => `בנקודה הנמוכה, בגובה ${m} מ׳`,
       today: 'היום',
     },
     flights: {

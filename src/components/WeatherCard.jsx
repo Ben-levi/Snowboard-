@@ -1,5 +1,5 @@
 import { t } from '../i18n/he.js';
-import { PAS_DE_LA_CASA } from '../lib/weather.js';
+import { PAS_DE_LA_CASA, TOWN_LOW_POINT } from '../lib/weather.js';
 
 const w = t.trip.weather;
 const dayName = (iso, i) => (i === 0 ? w.today : new Intl.DateTimeFormat('he-IL', { weekday: 'short' }).format(new Date(`${iso}T12:00:00`)));
@@ -29,6 +29,15 @@ export default function WeatherCard({ weather, id }) {
               <span className="muted small">{PAS_DE_LA_CASA.name}</span>
             </div>
           </div>
+          {data.snowDepth != null && (
+            <div className="snow-depth">
+              <div>
+                <b>{w.depthTitle}</b>
+                <span className="muted small">{w.depthWhere(TOWN_LOW_POINT.elevation.toLocaleString('en-US'))}</span>
+              </div>
+              <span className="snow-depth-value">{w.depth(data.snowDepth)}</span>
+            </div>
+          )}
           <ul className="weather-days">
             {data.days.map((d, i) => (
               <li key={d.date} title={d.label}>
