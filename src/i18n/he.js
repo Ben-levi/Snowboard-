@@ -46,13 +46,9 @@ export const t = {
     },
     webcams: {
       title: 'מצלמות',
-      when: 'מתעדכן פעמיים ביום, באור יום',
-      today: 'היום',
-      yesterday: 'אתמול',
-      live: 'שידור חי ↗',
-      noShot: 'עוד אין תמונה',
-      alt: (name) => `מצלמת ${name}`,
-      credit: 'התמונות מצולמות מהמצלמות של feratel, בשעון אנדורה.',
+      fullScreen: 'מסך מלא ↗',
+      alt: (name) => `מצלמת ${name} בשידור חי`,
+      credit: 'שידור חי מהמצלמות של feratel.',
     },
     flights: {
       title: 'טיסות',
