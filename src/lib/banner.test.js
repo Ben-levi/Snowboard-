@@ -44,7 +44,7 @@ describe('bannerSlides', () => {
     const list = bannerSlides(own, photos);
     expect(list.map((s) => s.id)).toEqual(['s1', 's2', 'photo-a', 'photo-b']);
     expect(list[0]).toMatchObject({ image: 'data:own', credit: null });
-    expect(list[1]).toMatchObject({ image: 'b.jpg', credit: { author: 'Y' } });
+    expect(list[1]).toMatchObject({ image: 'a.jpg', credit: { author: 'X' } }); // borrowed counting from the end
   });
 
   it('leaves out the photo slides when turned off', () => {
@@ -53,7 +53,7 @@ describe('bannerSlides', () => {
 
   it('falls back to one trip slide', () => {
     expect(bannerSlides([], photos, { showPhotos: false, tripName: 'T' })).toEqual([
-      { id: 'trip', title: 'T', text: '', image: 'a.jpg', credit: { author: 'X' } },
+      { id: 'trip', title: 'T', text: '', image: 'b.jpg', credit: { author: 'Y' } },
     ]);
     expect(bannerSlides([], [], { tripName: 'T' })[0].image).toBe('');
   });

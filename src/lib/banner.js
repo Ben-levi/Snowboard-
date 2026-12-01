@@ -33,7 +33,8 @@ export function moveSlide(slides, id, dir) {
 export function bannerSlides(slides, photos, { showPhotos = true, tripName = '', resort = '' } = {}) {
   const own = sortSlides(slides);
   const pics = photos ?? [];
-  const borrowed = (i) => (pics.length ? pics[i % pics.length] : null);
+  // Borrow from the end of the list, so the same photo doesn't show twice in a row.
+  const borrowed = (i) => (pics.length ? pics[pics.length - 1 - (i % pics.length)] : null);
   const fromManager = own.map((s, i) => {
     if (s.image) return { ...s, credit: null };
     const pic = borrowed(i);

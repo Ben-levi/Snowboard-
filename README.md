@@ -4,7 +4,7 @@ A shared trip board for a group ski/snowboard trip to Andorra: one list, flights
 
 At the top of every page:
 
-- **Banner (באנר):** the manager's slides: a title, a line of text and a photo. They change every 6 seconds (not when the viewer has reduced motion on), can be swiped on phones, and pause under the mouse. The manager adds, edits, reorders and deletes them in the admin panel; photos are shrunk in the browser (≤1200 px, about 150-250 KB) and stored with the slide in Firestore, so no paid Storage is needed. Without slides it shows the trip name over drawn mountains.
+- **Banner (באנר):** the manager's slides: a title, a line of text and a photo. They change every 6 seconds (not when the viewer has reduced motion on), can be swiped on phones, and pause under the mouse. The manager adds, edits, reorders and deletes them in the admin panel; photos are shrunk in the browser (≤1200 px, about 150-250 KB) and stored with the slide in Firestore, so no paid Storage is needed. After the manager's slides come six built-in photos of Pas de la Casa, Grau Roig and Grandvalira from Wikimedia Commons (`public/banner/`, listed with authors and licences in `public/banner/CREDITS.md` and `src/data/bannerPhotos.js`). Each is credited on its slide with a link to its Commons page. A manager slide without its own photo borrows one, and the manager can turn the built-in photos off.
 - **Countdown:** a flip clock (days on the left, then hours, minutes, seconds) to the trip's start. It counts to 24 January 2027, 00:00 Israel time, until the manager sets another moment in the trip details ("ספירה לאחור עד").
 
 The first page, **הטיול** (the trip), is everything the crew shares:
