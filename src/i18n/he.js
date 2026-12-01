@@ -37,6 +37,7 @@ export const t = {
   banner: {
     label: 'הודעות מהמנהל',
     goTo: (n) => `הודעה ${n}`,
+    credit: (author, license) => `צילום: ${author} · ${license}`,
   },
 
   // The first page: everything the crew shares.
@@ -373,7 +374,7 @@ export const t = {
     confirmRemove: (name) => `להסיר את ${name} מהטיול? הציוד והפרטים שלו יימחקו.`,
     password: 'סיסמת מנהל',
     banner: 'באנר',
-    bannerHint: 'שקופיות בראש כל עמוד: כותרת, שורת טקסט ותמונה. הן מתחלפות כל כמה שניות.',
+    bannerHint: 'שקופיות בראש כל עמוד: כותרת, שורת טקסט ותמונה. הן מתחלפות כל כמה שניות. שקופית בלי תמונה מקבלת תמונה של אנדורה.',
     slideTitle: 'כותרת',
     slideText: 'טקסט',
     slidePhoto: 'תמונה',
@@ -381,7 +382,8 @@ export const t = {
     changePhoto: 'החלפת תמונה',
     removePhoto: 'בלי תמונה',
     addSlide: 'הוספת שקופית',
-    noSlides: 'אין שקופיות. בלי שקופיות הבאנר מציג את שם הטיול.',
+    noSlides: 'אין שקופיות משלך. הבאנר מציג את תמונות אנדורה (או את שם הטיול).',
+    bannerPhotos: 'להציג גם תמונות של אתרי הסקי באנדורה',
     moveUp: 'למעלה',
     moveDown: 'למטה',
     confirmDeleteSlide: 'למחוק את השקופית?',

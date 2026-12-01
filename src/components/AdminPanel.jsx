@@ -227,7 +227,7 @@ function SlideRow({ tripCode, slide, first, last, onMove, onToast }) {
   );
 }
 
-function BannerSection({ tripCode, banner, onToast }) {
+function BannerSection({ tripCode, trip, banner, onToast }) {
   const slides = sortSlides(banner);
   const [title, setTitle] = useState('');
   const [text, setText] = useState('');
@@ -246,6 +246,14 @@ function BannerSection({ tripCode, banner, onToast }) {
   return (
     <Section title={t.admin.banner} open>
       <p className="muted small">{t.admin.bannerHint}</p>
+      <label className="toggle banner-photos-toggle">
+        <input
+          type="checkbox"
+          checked={trip.info?.bannerPhotos !== 'off'}
+          onChange={(e) => store.updateTripInfo(tripCode, { bannerPhotos: e.target.checked ? 'on' : 'off' }).catch((err) => saveError(err, onToast))}
+        />
+        <span>{t.admin.bannerPhotos}</span>
+      </label>
       {!slides.length && <p className="muted small">{t.admin.noSlides}</p>}
       <ul className="slide-list">
         {slides.map((s, i) => (
@@ -339,7 +347,7 @@ export default function AdminPanel({ tripCode, trip, members, messages, banner, 
         <h1>{t.admin.title}</h1>
         <button className="btn btn-small" onClick={onLogout}>{t.admin.logout}</button>
       </div>
-      <BannerSection tripCode={tripCode} banner={banner} onToast={onToast} />
+      <BannerSection tripCode={tripCode} trip={trip} banner={banner} onToast={onToast} />
       <TripSection tripCode={tripCode} trip={trip} onToast={onToast} />
       <ChecklistSection tripCode={tripCode} trip={trip} />
       <MessagesSection tripCode={tripCode} messages={messages} />
