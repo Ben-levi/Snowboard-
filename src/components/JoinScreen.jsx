@@ -5,6 +5,7 @@ import { DEMO_TRIP, isValidTripCode, normalizeTripCode, store } from '../lib/sto
 import { hashPassword, MIN_PASSWORD } from '../lib/admin.js';
 import { ownedCount } from '../lib/stats.js';
 import Avatar from './Avatar.jsx';
+import SnowflakeMark from './SnowflakeMark.jsx';
 
 export function TripCodeForm({ onJoin }) {
   const [code, setCode] = useState('');
@@ -25,7 +26,7 @@ export function TripCodeForm({ onJoin }) {
         if (valid) onJoin(code);
       }}
     >
-      <div className="hero-emoji" aria-hidden>🏔️</div>
+      <SnowflakeMark size={64} className="join-mark" />
       <h1>{t.brand}</h1>
       <p className="muted">{t.join.intro}</p>
       <label className="field">

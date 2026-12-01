@@ -53,7 +53,8 @@ export default function FlipClock({ target, caption }) {
   if (left.done) return <div className="flip-done">{C.done}</div>;
   return (
     <div className="flip-clock" role="timer" aria-label={C.aria(left.days, left.hours, left.minutes)}>
-      <div className="flip-row">
+      {/* Days on the left, seconds on the right, like a clock. */}
+      <div className="flip-row" dir="ltr">
         <FlipCard value={String(left.days)} label={C.days} />
         <FlipCard value={pad(left.hours)} label={C.hours} />
         <FlipCard value={pad(left.minutes)} label={C.minutes} />

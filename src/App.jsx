@@ -18,6 +18,7 @@ import RequestsInbox from './components/RequestsInbox.jsx';
 import ShoppingList from './components/ShoppingList.jsx';
 import Snowfall from './components/Snowfall.jsx';
 import Hero from './components/Hero.jsx';
+import SnowflakeMark from './components/SnowflakeMark.jsx';
 import { useWeather } from './hooks/useWeather.js';
 import { snowIntensity, windFactor } from './lib/weather.js';
 
@@ -356,6 +357,7 @@ export default function App() {
         )}
         <header className="topbar">
           <div className="brand">
+            <SnowflakeMark size={26} />
             {t.brand}
             {tripCode && me && <span className="trip-chip">{tripCode}</span>}
           </div>
