@@ -5,12 +5,13 @@ A shared trip board for a group ski/snowboard trip to Andorra: one list, flights
 At the top of every page:
 
 - **Banner (באנר):** the manager's slides: a title, a line of text and a photo. They change every 6 seconds (not when the viewer has reduced motion on), can be swiped on phones, and pause under the mouse. The manager adds, edits, reorders and deletes them in the admin panel; photos are shrunk in the browser (≤1200 px, about 150-250 KB) and stored with the slide in Firestore, so no paid Storage is needed. Without slides it shows the trip name over drawn mountains.
-- **Countdown:** a flip clock (days, hours, minutes, seconds) to the trip's start. It counts to 24 January 2027, 00:00 Israel time, until the manager sets another moment in the trip details ("ספירה לאחור עד").
+- **Countdown:** a flip clock (days on the left, then hours, minutes, seconds) to the trip's start. It counts to 24 January 2027, 00:00 Israel time, until the manager sets another moment in the trip details ("ספירה לאחור עד").
 
 The first page, **הטיול** (the trip), is everything the crew shares:
 
 - **Trip header:** name, resort and dates, plus the logistics the admin fills in (lodging, meeting point, emergency contact, notes). Two chips show your next flight and how many list items are on you, and links jump to each section.
 - **Shared list (רשימה משותפת):** split into groups such as documents, apartment, car or shared gear. Anyone can add a group or an item, tick it off, tap "אני לוקח/ת" to take it on, or tap the item to add a note or hand it to someone else. Filters show everything, what's still open, or only what's on you.
+- **Ski map (מפת המסלולים):** the Pas de la Casa and Grau Roig sectors of Grandvalira, drawn from the OpenStreetMap runs and lifts baked for the game, over a shaded relief with 100 m contour lines (`relief.png`, made at build time by `src/lib/relief.js`). Tap a run or lift for its name, level and length. Full screen adds zoom buttons and run names, and there's a link to grandvalira.com.
 - **Weather (מזג האוויר באנדורה):** live conditions and a 7-day outlook for Pas de la Casa from [Open-Meteo](https://open-meteo.com) (free, no API key, refreshed every 30 minutes), plus the snow on the ground at the town's lowest point (the north-east end by the French border, ~2,050 m, found from the baked terrain and OSM buildings). That depth is Open-Meteo's model estimate, not a measuring station. The background snow follows the weather.
 - **Webcams (מצלמות):** feratel's live player for the cameras at Pas de la Casa, Coll Blanc and Grau Roig (`src/data/webcams.js`), one at a time, with a button to open the camera's own page full screen. The player addresses are the embed links feratel publishes on each camera page.
 - **Flights (טיסות):** add a flight number with its date and times. Everyone marks whether they're on it, and each flight shows a schedule-based status (in N days, today, in the air, done) and a **מעקב חי** link to the flight's live page on Flightradar24. The free ADS-B APIs don't allow browser requests, so live positions aren't pulled into the app.
@@ -150,6 +151,7 @@ The **Bake resort** GitHub workflow (Actions → Bake resort → Run workflow) r
 | --- | --- |
 | `terrain.bin.gz` | groomed heights (pistes smoothed, boardercross rollers and berms), delta encoded and gzipped: ~0.6 MB instead of 2 MB |
 | `mask.png` | snow texture mask: pistes, roads, shade under trees |
+| `relief.png` | grayscale shaded relief with contours for the home page ski map |
 | `light.png`, `farlight.png` | baked sunlight (ridge shadows), sky light (valleys darker) and ridge shape, near and horizon grids |
 | `world.json` | curated runs with gates and gold times, trees, boulders, piste poles, nets, pads, snow guns, signs |
 | `bots.json` | the gold-medal bot's ghost for each run, fetched in the background once the menu is up |

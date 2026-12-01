@@ -4,6 +4,7 @@
 //   mask.png        piste / tree-shade / road mask for the snow shader
 //   light.png       baked sunlight / sky light / ridge shape over the near terrain (src/ride/lightBake.js)
 //   farlight.png    the same over the horizon grid
+//   relief.png      grayscale shaded relief with contours for the home page ski map (src/lib/relief.js)
 //   world.json      popular runs, starts, trees, boulders, poles, nets, snow guns, signs, target times
 //   bots.json       the gold-medal bot run of each popular run (first ghost to race)
 // Needs only the files from bake.mjs (no network). Runs before `vite` and `vite build`.
@@ -28,6 +29,7 @@ import { simulateRun } from '../../src/ride/bot.js';
 import { encodeGhost } from '../../src/ride/ghost.js';
 import { bakeLight, combinedHeight } from '../../src/ride/lightBake.js';
 import { SUN } from '../../src/ride/sun.js';
+import { bakeRelief } from '../../src/lib/relief.js';
 
 const t0 = Date.now();
 const root = join(dirname(fileURLToPath(import.meta.url)), '../..');
@@ -74,6 +76,12 @@ const farLight = rgbPng(
 );
 await writeFile(join(dir, 'farlight.png'), farLight);
 const lightMs = Date.now() - tl;
+
+// Shaded relief for the ski map on the home page: grayscale, tinted blue by the app.
+const relief = bakeRelief({ heightAt: near.heightAt, x0: near.x0, z0: near.z0, width: near.width, depth: near.depth, cols: 768, rows: Math.round((768 * near.depth) / near.width) });
+const reliefPng = new PNG({ width: relief.width, height: relief.height, colorType: 0, inputColorType: 0, inputHasAlpha: false });
+reliefPng.data = Buffer.from(relief.data);
+await writeFile(join(dir, 'relief.png'), PNG.sync.write(reliefPng, { colorType: 0, inputColorType: 0, inputHasAlpha: false }));
 
 // Target times: the bot rides every popular run with the same physics and obstacles as the game.
 const lifts = layoutLifts(near, features);

@@ -3,6 +3,7 @@ import { t } from '../i18n/he.js';
 import { sortSlides } from '../lib/banner.js';
 import { countdownTarget } from '../lib/countdown.js';
 import FlipClock from './FlipClock.jsx';
+import Snowfall from './Snowfall.jsx';
 
 const SLIDE_MS = 6000;
 const prefersReducedMotion = () => window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
@@ -73,6 +74,7 @@ export default function Hero({ trip, slides }) {
         {shown.map((s, i) => (
           <Slide key={s.id} slide={s} active={i === current} />
         ))}
+        <Snowfall tone="hero" className="hero-snow" intensity={0.6} wind={0.1} />
         {count > 1 && (
           <div className="hero-dots">
             {shown.map((s, i) => (
