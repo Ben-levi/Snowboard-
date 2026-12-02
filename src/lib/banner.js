@@ -25,3 +25,24 @@ export function moveSlide(slides, id, dir) {
     { id: list[j].id, order: ob },
   ];
 }
+
+// What the banner shows: the manager's slides first, then the built-in Andorra photos (unless the manager
+// turned them off). A manager slide without its own photo borrows one of the built-in photos, with its
+// credit. With nothing at all, one slide with the trip's name.
+// photos: [{ id, image, title, text, credit }] (src/data/bannerPhotos.js)
+export function bannerSlides(slides, photos, { showPhotos = true, tripName = '', resort = '' } = {}) {
+  const own = sortSlides(slides);
+  const pics = photos ?? [];
+  // Borrow from the end of the list, so the same photo doesn't show twice in a row.
+  const borrowed = (i) => (pics.length ? pics[pics.length - 1 - (i % pics.length)] : null);
+  const fromManager = own.map((s, i) => {
+    if (s.image) return { ...s, credit: null };
+    const pic = borrowed(i);
+    return { ...s, image: pic?.image ?? '', credit: pic?.credit ?? null };
+  });
+  const extra = showPhotos ? pics.map((p) => ({ ...p, id: `photo-${p.id}` })) : [];
+  const all = [...fromManager, ...extra];
+  if (all.length) return all;
+  const pic = borrowed(0);
+  return [{ id: 'trip', title: tripName, text: resort, image: pic?.image ?? '', credit: pic?.credit ?? null }];
+}

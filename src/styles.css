@@ -877,3 +877,11 @@ a.btn { text-decoration: none; display: inline-flex; align-items: center; }
 /* Snowflake mark (logo) */
 .snowflake-mark { color: var(--brand); flex: none; }
 .join-mark { display: block; margin: 0 auto 6px; }
+
+.hero-credit {
+  position: absolute; top: 8px; inset-inline-end: 10px; z-index: 4; max-width: 70%;
+  font-size: 0.66rem; color: rgba(255, 255, 255, 0.85); text-decoration: none; text-shadow: 0 1px 3px rgba(5, 20, 45, 0.7);
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}
+.hero-credit:hover { text-decoration: underline; }
+.banner-photos-toggle { color: var(--ink); margin: 8px 0; }

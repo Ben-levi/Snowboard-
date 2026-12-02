@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { t } from '../i18n/he.js';
-import { sortSlides } from '../lib/banner.js';
+import { bannerSlides } from '../lib/banner.js';
+import { BANNER_PHOTOS } from '../data/bannerPhotos.js';
 import { countdownTarget } from '../lib/countdown.js';
 import FlipClock from './FlipClock.jsx';
 import Snowfall from './Snowfall.jsx';
@@ -21,22 +22,31 @@ function Mountains() {
   );
 }
 
-function Slide({ slide, active }) {
+function Slide({ slide, active, near }) {
   return (
     <div className={`hero-slide${active ? ' on' : ''}`} aria-hidden={!active}>
-      {slide.image ? <img src={slide.image} alt="" /> : <Mountains />}
+      {/* Only the shown slide and its neighbours load their photo. */}
+      {slide.image && near ? <img src={slide.image} alt="" /> : !slide.image && <Mountains />}
       <div className="hero-text">
         {slide.title && <h2>{slide.title}</h2>}
         {slide.text && <p>{slide.text}</p>}
       </div>
+      {slide.credit && (
+        <a className="hero-credit" href={slide.credit.source} target="_blank" rel="noreferrer" tabIndex={active ? 0 : -1}>
+          {t.banner.credit(slide.credit.author, slide.credit.license)}
+        </a>
+      )}
     </div>
   );
 }
 
 // Top of every page: the manager's banner slides, with the flip-clock countdown under them.
 export default function Hero({ trip, slides }) {
-  const list = sortSlides(slides);
-  const shown = list.length ? list : [{ id: 'trip', title: trip.name, text: trip.info?.resort ?? '', image: null }];
+  const shown = bannerSlides(slides, BANNER_PHOTOS, {
+    showPhotos: trip.info?.bannerPhotos !== 'off',
+    tripName: trip.name,
+    resort: trip.info?.resort ?? '',
+  });
   const [index, setIndex] = useState(0);
   const [paused, setPaused] = useState(false);
   const touch = useRef(null);
@@ -72,7 +82,7 @@ export default function Hero({ trip, slides }) {
     >
       <div className="hero-slides">
         {shown.map((s, i) => (
-          <Slide key={s.id} slide={s} active={i === current} />
+          <Slide key={s.id} slide={s} active={i === current} near={Math.min(Math.abs(i - current), count - Math.abs(i - current)) <= 1} />
         ))}
         <Snowfall tone="hero" className="hero-snow" intensity={0.6} wind={0.1} />
         {count > 1 && (
