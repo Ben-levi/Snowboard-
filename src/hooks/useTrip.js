@@ -46,6 +46,8 @@ export function useTrip() {
   const [groups, setGroups] = useState([]);
   const [messages, setMessages] = useState([]);
   const [banner, setBanner] = useState([]);
+  const [teams, setTeams] = useState([]);
+  const [pages, setPages] = useState([]);
   const [error, setError] = useState(null);
 
   useEffect(() => {
@@ -55,20 +57,25 @@ export function useTrip() {
     setGroups([]);
     setMessages([]);
     setBanner([]);
+    setTeams([]);
+    setPages([]);
     setError(null);
     const onError = (e) => setError(e?.message ?? String(e));
+    const optional = (name, set) => (e) => {
+      console.warn(`${name}:`, e?.message ?? e);
+      set([]);
+    };
     const unsubs = [
       store.listenTrip(tripCode, setTrip, onError),
       store.listenMembers(tripCode, (list) => setMembers(list.sort(byCreated)), onError),
       store.listenRequests(tripCode, (list) => setRequests(list.sort((a, b) => byCreated(b, a))), onError),
       store.listenGroups(tripCode, (list) => setGroups(list.sort(byCreated)), onError),
       store.listenMessages(tripCode, setMessages, onError),
-      // Not fatal: with Firestore rules from before the banner existed, reading it is refused and the
-      // banner just stays empty.
-      store.listenBanner(tripCode, setBanner, (e) => {
-        console.warn('banner:', e?.message ?? e);
-        setBanner([]);
-      }),
+      // Not fatal: with Firestore rules from before these existed, reading them is refused and they
+      // just stay empty.
+      store.listenBanner(tripCode, setBanner, optional('banner', setBanner)),
+      store.listenTeams(tripCode, setTeams, optional('teams', setTeams)),
+      store.listenPages(tripCode, setPages, optional('pages', setPages)),
     ];
     return () => unsubs.forEach((u) => u());
   }, [tripCode]);
@@ -112,7 +119,7 @@ export function useTrip() {
   const isAdmin = isAdminSession(trip, adminToken);
 
   return {
-    tripCode, trip, members, requests, groups, messages, banner, me, meId, isAdmin, error,
+    tripCode, trip, members, requests, groups, messages, banner, teams, pages, me, meId, isAdmin, error,
     joinTrip, leaveTrip, chooseMe, setAdmin,
   };
 }

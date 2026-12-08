@@ -22,7 +22,7 @@ export const t = {
   riders: { snowboard: '🏂 סנובורד', ski: '⛷️ סקי' },
   items: (n) => plural(n, 'פריט אחד', 'פריטים'),
 
-  tabs: { home: 'הטיול', mine: 'הציוד שלי', crew: 'דירוג', game: 'משחק', requests: 'בקשות', admin: 'ניהול' },
+  tabs: { home: 'הטיול', info: 'מידע', mine: 'הציוד שלי', crew: 'דירוג', game: 'משחק', requests: 'בקשות', admin: 'ניהול' },
   crewTabs: { board: 'טבלה', people: 'הציוד של כולם' },
 
   countdown: {
@@ -359,8 +359,8 @@ export const t = {
     title: 'ניהול הטיול',
     logout: 'יציאה ממצב מנהל',
     trip: 'פרטי הטיול',
-    checklist: 'רשימה לכולם',
-    checklistHint: 'פריטים שיופיעו ברשימה של כל אחד, למשל "להדפיס ביטוח".',
+    checklist: 'מה כולם צריכים לקנות ולסדר',
+    checklistHint: 'מופיע בראש עמוד הטיול אצל כל אחד, וכל אחד מסמן לעצמו. למשל: 🛒 מחממי ידיים, 📋 ביטוח עם הרחבת סקי.',
     checklistPlaceholder: 'פריט לכולם…',
     tripName: 'שם הטיול',
     messages: 'הודעות',
@@ -393,6 +393,96 @@ export const t = {
     newPassword: 'סיסמה חדשה',
     changePassword: 'החלפת סיסמה',
     passwordChanged: 'הסיסמה הוחלפה ✓',
+    checkKind: 'סוג',
+    checkKinds: { buy: '🛒 לקנות', arrange: '📋 לסדר' },
+    checkedBy: (n, total) => `${n}/${total} סימנו`,
+    reminders: 'תזכורות',
+    remindersHint: 'מה עוד פתוח אצל כל אחד: פריטים מהרשימה לכולם, משימות מהרשימה המשותפת ופרטים חסרים. הכפתור פותח וואטסאפ עם הודעה מוכנה.',
+    openCount: (n) => (n === 1 ? 'דבר אחד פתוח' : `${n} דברים פתוחים`),
+    allClosed: 'הכול סגור ✓',
+    whatsapp: 'וואטסאפ',
+    copy: 'העתקה',
+    copied: 'ההודעה הועתקה 📋',
+    noPhone: 'אין טלפון: וואטסאפ ייפתח בלי נמען',
+    crewMessage: 'הודעה לקבוצת הוואטסאפ',
+    copyCrew: 'העתקת ההודעה',
+    pages: 'עמודים פתוחים לחבר׳ה',
+    pagesHint: 'עמוד הטיול ועמוד המידע תמיד פתוחים. השאר נעולים עד שתפתחו אותם. זו נעילה באפליקציה בלבד, לא אבטחה.',
+    teams: 'קבוצות (שיעורים, חדרים, רכבים)',
+    teamsHint: 'כל אחד רואה את הקבוצות שלו בראש עמוד הטיול, וכולן מופיעות בעמוד המידע.',
+    infoPages: 'עמודי מידע',
+    infoPagesHint: 'עמודים שכולם רואים בלשונית "מידע": איך מגיעים, סקי פס, כללי הדירה… קישורים ומספרי טלפון נהיים לחיצים.',
+    pageTitle: 'כותרת',
+    pageEmoji: 'אימוג׳י',
+    pageBody: 'תוכן',
+    pageBodyPlaceholder: 'כתבו כאן. שורה ריקה מתחילה פסקה חדשה.',
+    addPage: '+ עמוד חדש',
+    confirmDeletePage: (title) => `למחוק את העמוד "${title}"?`,
+  },
+
+  // Tabs the admin hasn't opened to the crew yet.
+  locked: {
+    title: '🔒 העמוד הזה עוד נעול',
+    text: 'מנהל הטיול יפתח אותו בהמשך. בינתיים, כל מה שצריך נמצא בעמוד הטיול ובמידע.',
+    back: 'לעמוד הטיול',
+    tab: (label) => `${label} (נעול)`,
+    adminNote: 'העמוד נעול לחבר׳ה. רק את/ה רואה אותו. פותחים אותו בניהול ← עמודים.',
+  },
+
+  // "What's on me": the top of the trip page.
+  onMe: {
+    title: (name) => `מה עליי, ${name}`,
+    allDone: 'הכול סגור. אין מה לסדר כרגע 🎉',
+    myTeams: 'הקבוצות שלי',
+    buy: '🛒 לקנות',
+    arrange: '📋 לסדר',
+    tasks: '✅ לקחתי על עצמי',
+    missing: (fields) => `חסרים לך פרטים: ${fields}`,
+    fill: 'למילוי',
+    with: 'עם',
+    progress: (done, total) => `${done} מתוך ${total}`,
+  },
+
+  // Crew groups: lessons, rooms, cars.
+  teams: {
+    title: 'הקבוצות',
+    kinds: { lesson: 'שיעורים', room: 'חדרים', car: 'רכבים', other: 'קבוצות' },
+    kind: 'סוג',
+    kindOne: { lesson: 'קבוצת שיעור', room: 'חדר', car: 'רכב', other: 'אחר' },
+    name: 'שם',
+    namePlaceholder: 'למשל: מתחילים עם ז׳ורדי, דירה 12, רכב של עומר',
+    details: 'פרטים',
+    detailsPlaceholder: 'שעה, נקודת מפגש, מדריך, טלפון…',
+    members: 'מי בקבוצה',
+    empty: 'אין עדיין קבוצות.',
+    nobody: 'אין עדיין אף אחד בקבוצה',
+    add: '+ קבוצה חדשה',
+    create: 'יצירת קבוצה',
+    confirmDelete: (name) => `למחוק את הקבוצה "${name}"?`,
+    notIn: 'לא שובצת עדיין לקבוצה.',
+  },
+
+  // Info pages the admin writes.
+  info: {
+    title: 'מידע לטיול',
+    empty: 'המנהל עוד לא הוסיף עמודי מידע.',
+    addFirst: 'להוספת עמוד מידע',
+    contents: 'בעמוד הזה',
+  },
+
+  // Reminder messages (WhatsApp).
+  remind: {
+    hello: (name) => `היי ${name} 👋`,
+    intro: (trip) => `תזכורת קטנה לטיול${trip ? ` "${trip}"` : ''}:`,
+    buy: '🛒 לקנות',
+    arrange: '📋 לסדר',
+    tasks: '✅ עליך ברשימה המשותפת',
+    missing: '✏️ חסר באפליקציה',
+    allDone: 'אצלך הכול סגור, תודה! 🙏',
+    teams: '👥 הקבוצות שלך',
+    link: 'הכול כאן:',
+    crewIntro: (trip) => `תזכורת לכולם לטיול${trip ? ` "${trip}"` : ''} 🏔️ מה עוד פתוח:`,
+    crewDone: 'סגרו הכול',
   },
 
   fields: {

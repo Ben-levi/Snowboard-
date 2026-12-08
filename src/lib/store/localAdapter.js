@@ -1,7 +1,7 @@
 import { newId } from '../groups.js';
 import { seedDemoTrip } from './demoSeed.js';
 
-const EMPTY = () => ({ trip: null, members: {}, requests: {}, groups: {}, messages: {}, banner: {} });
+const EMPTY = () => ({ trip: null, members: {}, requests: {}, groups: {}, messages: {}, banner: {}, teams: {}, pages: {} });
 
 // Demo-mode store: same interface as the Firestore adapter, persisted to localStorage.
 // Listeners fire on local writes and on writes from other tabs (via the storage event).
@@ -101,8 +101,11 @@ export function createLocalAdapter() {
     // Demo trips come with sample friends, groups and a welcome message to explore.
     async createTrip(code, { name, adminHash, demo = false }) {
       const now = Date.now();
-      const { info, members, groups, messages, banner } = seedDemoTrip(now);
-      save(code, { ...EMPTY(), members, groups, messages, banner, trip: { name, adminHash, demo, info, createdAt: now, updatedAt: now } });
+      const { info, checklist, members, groups, messages, banner, teams, pages } = seedDemoTrip(now);
+      save(code, {
+        ...EMPTY(), members, groups, messages, banner, teams, pages,
+        trip: { name, adminHash, demo, info, checklist, createdAt: now, updatedAt: now },
+      });
     },
 
     listenTrip: (code, cb) => subscribe(code, () => structuredClone(tripOf(code)), cb),
@@ -187,6 +190,18 @@ export function createLocalAdapter() {
     addSlide: async (code, { title, text, image, order }) => add(code, 'banner', { title, text, image, order }),
     updateSlide: async (code, id, value) => patch(code, 'banner', id, value),
     deleteSlide: async (code, id) => remove(code, 'banner', id),
+
+    // ---- Crew groups (lessons, rooms, cars) ----
+    listenTeams: (code, cb) => listen(code, 'teams', cb),
+    addTeam: async (code, team) => add(code, 'teams', team),
+    updateTeam: async (code, id, value) => patch(code, 'teams', id, value),
+    deleteTeam: async (code, id) => remove(code, 'teams', id),
+
+    // ---- Info pages ----
+    listenPages: (code, cb) => listen(code, 'pages', cb),
+    addPage: async (code, page) => add(code, 'pages', page),
+    updatePage: async (code, id, value) => patch(code, 'pages', id, value),
+    deletePage: async (code, id) => remove(code, 'pages', id),
 
     // ---- Borrow requests ----
     listenRequests: (code, cb) => listen(code, 'requests', cb),

@@ -1,5 +1,6 @@
 import { t } from '../i18n/he.js';
 import { gearFor, SECTIONS } from '../data/gearCatalog.js';
+import { checkKind } from '../lib/reminders.js';
 import { addTodo, checklistProgress, gearToBuy, removeTodo, suggestionsFor, todoList, toggleTodo, tripChecklist } from '../lib/todo.js';
 import { itemOf, store } from '../lib/store/index.js';
 import Checklist from './Checklist.jsx';
@@ -17,12 +18,22 @@ function Progress({ done, total, ratio }) {
   );
 }
 
+// The admin's items for everyone, of one kind (buy / arrange), as rows of my list.
+const sharedRows = (me, trip, kind) =>
+  tripChecklist(trip)
+    .filter((x) => checkKind(x) === kind)
+    .map((x) => ({ id: `trip:${x.id}`, text: x.text, done: Boolean(me.todo?.shared?.[x.id]), tag: t.list.tripTitle, fixed: true }));
+
+const toggleShared = (tripCode, me, key) =>
+  store.setTodo(tripCode, me.id, 'shared', { ...me.todo?.shared, [key]: !me.todo?.shared?.[key] });
+
 // "To buy": my own entries plus catalog gear marked buy. Ticking a catalog item marks it as owned.
-function BuySection({ tripCode, me }) {
+function BuySection({ tripCode, me, trip }) {
   const mine = todoList(me, 'buy');
   const fromGear = gearToBuy(me);
   const save = (list) => store.setTodo(tripCode, me.id, 'buy', list);
   const rows = [
+    ...sharedRows(me, trip, 'buy'),
     ...fromGear.map((g) => ({ id: `gear:${g.id}`, text: `${g.emoji} ${g.label}`, done: false, tag: t.list.buyFromGear, fixed: true })),
     ...mine,
   ];
@@ -35,7 +46,8 @@ function BuySection({ tripCode, me }) {
         empty={t.list.buyEmpty}
         onAdd={(text) => save(addTodo(mine, text))}
         onToggle={(id) => {
-          if (id.startsWith('gear:')) {
+          if (id.startsWith('trip:')) toggleShared(tripCode, me, id.slice(5));
+          else if (id.startsWith('gear:')) {
             const gid = id.slice(5);
             store.setItem(tripCode, me.id, gid, { ...itemOf(me, gid), status: 'own' });
           } else save(toggleTodo(mine, id));
@@ -48,13 +60,7 @@ function BuySection({ tripCode, me }) {
 
 function RememberSection({ tripCode, me, trip }) {
   const mine = todoList(me, 'remember');
-  const shared = tripChecklist(trip).map((x) => ({
-    id: `trip:${x.id}`,
-    text: x.text,
-    done: Boolean(me.todo?.shared?.[x.id]),
-    tag: t.list.tripTitle,
-    fixed: true,
-  }));
+  const shared = sharedRows(me, trip, 'arrange');
   const save = (list) => store.setTodo(tripCode, me.id, 'remember', list);
   return (
     <section className="card list-card" data-list="remember">
@@ -66,10 +72,8 @@ function RememberSection({ tripCode, me, trip }) {
         suggestions={suggestionsFor(mine, t.starterRemember)}
         onAdd={(text) => save(addTodo(mine, text))}
         onToggle={(id) => {
-          if (id.startsWith('trip:')) {
-            const key = id.slice(5);
-            store.setTodo(tripCode, me.id, 'shared', { ...me.todo?.shared, [key]: !me.todo?.shared?.[key] });
-          } else save(toggleTodo(mine, id));
+          if (id.startsWith('trip:')) toggleShared(tripCode, me, id.slice(5));
+          else save(toggleTodo(mine, id));
         }}
         onRemove={(id) => save(removeTodo(mine, id))}
       />
@@ -139,7 +143,7 @@ export default function MyListsView({ tripCode, trip, me, onShow3d }) {
         <h2>{t.list.mineTitle}</h2>
         <Progress {...progress} />
       </section>
-      <BuySection tripCode={tripCode} me={me} />
+      <BuySection tripCode={tripCode} me={me} trip={trip} />
       <RememberSection tripCode={tripCode} me={me} trip={trip} />
       <PackSection tripCode={tripCode} me={me} onGoGear={onShow3d} />
     </div>

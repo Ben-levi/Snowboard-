@@ -4,6 +4,7 @@ import { myOpenTasks } from '../lib/groups.js';
 import { formatRange } from '../lib/tripInfo.js';
 import FlightsCard, { statusText } from './FlightsCard.jsx';
 import NotesCard from './NotesCard.jsx';
+import OnMeCard from './OnMeCard.jsx';
 import PeopleCard, { InfoList } from './PeopleCard.jsx';
 import SharedList from './SharedList.jsx';
 import SkiMap from './SkiMap.jsx';
@@ -69,11 +70,12 @@ function TripHeader({ trip, me, groups, isAdmin, onGoAdmin }) {
 }
 
 // First page: everything the crew shares. Weather and flights sit beside the list on wide screens.
-export default function HomeView({ tripCode, trip, me, members, groups, messages, weather, isAdmin, onGoAdmin, onToast }) {
+export default function HomeView({ tripCode, trip, me, members, groups, teams, messages, weather, isAdmin, onGoAdmin, onToast }) {
   return (
     <div className="trip-home">
       <TripHeader trip={trip} me={me} groups={groups} isAdmin={isAdmin} onGoAdmin={onGoAdmin} />
       <div className="col col-main">
+        <OnMeCard id="onme" tripCode={tripCode} trip={trip} me={me} members={members} groups={groups} teams={teams} onJumpTo={jumpTo} />
         <SharedList id="list" tripCode={tripCode} groups={groups} me={me} members={members} />
         <SkiMap id="map" />
         <PeopleCard id="people" tripCode={tripCode} trip={trip} members={members} me={me} isAdmin={isAdmin} onToast={onToast} />

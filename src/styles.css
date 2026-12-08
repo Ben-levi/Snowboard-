@@ -885,3 +885,63 @@ a.btn { text-decoration: none; display: inline-flex; align-items: center; }
 }
 .hero-credit:hover { text-decoration: underline; }
 .banner-photos-toggle { color: var(--ink); margin: 8px 0; }
+
+/* ---------- Locked tabs, "what's on me", groups, info pages, reminders ---------- */
+.tabs { overflow-x: auto; scrollbar-width: none; }
+.tabs::-webkit-scrollbar { display: none; }
+.tabs button, .tabs a { flex: 1 0 auto; }
+.tabs button.locked:not(.on) { color: var(--muted); }
+.tab-lock { font-size: 0.75em; margin-inline-end: 3px; }
+.locked-view { text-align: center; padding: 28px 20px; }
+.locked-view h2 { margin-bottom: 6px; }
+.admin-note { background: var(--surface-2); border: 1px dashed var(--card-border); border-radius: 12px; padding: 8px 12px; font-size: 0.85rem; color: var(--muted); margin: 0 0 12px; }
+
+.onme-card { border-color: var(--brand); }
+.onme-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 4px 18px; }
+.onme-block h3 { font-size: 0.9rem; margin: 12px 0 4px; color: var(--muted); }
+.onme-teams { list-style: none; padding: 0; margin: 0; display: flex; flex-direction: column; gap: 8px; }
+.onme-teams li { background: var(--surface); border: 1px solid var(--line); border-radius: 12px; padding: 8px 10px; }
+.onme-teams p { margin: 2px 0 0; }
+.onme-missing { margin: 12px 0 0; padding: 8px 12px; border-radius: 12px; background: var(--borrow-bg); color: var(--ink); }
+.onme-missing .btn-link { padding: 0; }
+.team-details { margin: 4px 0 0; font-size: 0.88rem; white-space: pre-line; }
+
+.info-view { display: flex; flex-direction: column; gap: 14px; }
+.info-toc h2 { margin-bottom: 8px; }
+.info-page { scroll-margin-top: 80px; }
+.rich-p { margin: 0 0 0.8em; line-height: 1.6; white-space: pre-line; }
+.rich-p:last-child { margin-bottom: 0; }
+.rich-p a { color: var(--brand-ink); font-weight: 600; word-break: break-word; }
+.team-kind h3 { margin-top: 6px; }
+.team-list { list-style: none; padding: 0; margin: 0 0 8px; display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 8px; }
+.team { border: 1px solid var(--line); border-radius: 12px; padding: 10px 12px; background: var(--surface); }
+.team.mine { border-color: var(--brand); background: var(--borrowed-bg); }
+.team-people { display: flex; flex-wrap: wrap; gap: 4px 12px; margin-top: 8px; }
+
+.admin-teams { list-style: none; padding: 0; margin: 0 0 10px; display: flex; flex-direction: column; gap: 8px; }
+.admin-teams .person-row { align-items: center; }
+.team-emoji { font-size: 1.3rem; width: 30px; text-align: center; flex: none; }
+.page-preview { display: -webkit-box; -webkit-line-clamp: 1; -webkit-box-orient: vertical; overflow: hidden; }
+.team-editor, .page-editor { background: var(--surface); border: 1px solid var(--line); border-radius: 14px; padding: 4px 12px 12px; }
+.team-pick { border: none; padding: 0; margin: 4px 0; display: flex; flex-wrap: wrap; gap: 6px; }
+.team-pick legend { font-weight: 700; font-size: 0.85rem; color: var(--muted); margin-bottom: 6px; }
+.team-pick-row { display: inline-flex; align-items: center; gap: 6px; border: 1px solid var(--line); border-radius: 999px; padding: 4px 10px 4px 6px; cursor: pointer; background: var(--card); font-size: 0.9rem; }
+.team-pick-row.on { border-color: var(--brand); background: var(--borrowed-bg); }
+.team-pick-row input { accent-color: var(--brand); }
+.page-title-field { flex: 1; }
+.page-locks { display: flex; flex-wrap: wrap; gap: 10px 20px; }
+.page-locks .toggle { color: var(--ink); }
+.check-add select { border: 1px solid var(--line); border-radius: 10px; background: var(--card); padding: 0 6px; }
+
+.remind-list { list-style: none; padding: 0; margin: 8px 0 14px; display: flex; flex-direction: column; gap: 6px; }
+.remind-list li { display: flex; align-items: center; gap: 10px; padding: 8px 10px; border: 1px solid var(--line); border-radius: 12px; }
+.remind-list li.done { opacity: 0.7; }
+.remind-main { flex: 1; min-width: 0; display: flex; flex-direction: column; }
+.remind-open { color: var(--buy); font-weight: 700; }
+.remind-what { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.remind-actions { display: flex; gap: 6px; flex: none; }
+.btn-wa { background: #25d366; border-color: #25d366; color: #fff; text-decoration: none; }
+.btn-wa:hover:not(:disabled) { background: #1ebe5a; }
+.remind-crew { width: 100%; border: 1px solid var(--line); border-radius: 12px; padding: 10px; background: var(--surface); resize: vertical; font-size: 0.85rem; }
+.rich-p a.tel { white-space: nowrap; }
+.tabs a.locked { color: var(--muted); }

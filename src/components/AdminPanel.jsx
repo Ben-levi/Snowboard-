@@ -8,25 +8,19 @@ import { MAX_TEXT, MAX_TITLE, moveSlide, nextOrder, sortSlides } from '../lib/ba
 import { DEFAULT_COUNTDOWN } from '../lib/countdown.js';
 import { shrinkImage } from '../lib/images.js';
 import { store } from '../lib/store/index.js';
+import { LOCKABLE_PAGES, isPageOpen, withPage } from '../lib/pages.js';
+import { CHECK_KINDS, checkKind, checklistCounts } from '../lib/reminders.js';
 import Avatar from './Avatar.jsx';
 import FieldsForm from './FieldsForm.jsx';
-
-function Section({ title, children, open: initial = false }) {
-  return (
-    <details className="card admin-section" open={initial}>
-      <summary>
-        <h2>{title}</h2>
-        <span className="chevron" aria-hidden>▾</span>
-      </summary>
-      <div className="admin-body">{children}</div>
-    </details>
-  );
-}
+import Section, { saveError } from './AdminSection.jsx';
+import RemindersSection from './AdminReminders.jsx';
+import TeamsSection from './AdminTeams.jsx';
+import InfoPagesSection from './AdminInfoPages.jsx';
 
 function TripSection({ tripCode, trip, onToast }) {
   const fields = [{ id: 'name', type: 'text', label: t.admin.tripName }, ...TRIP_FIELDS];
   return (
-    <Section title={t.admin.trip} open>
+    <Section title={t.admin.trip}>
       <FieldsForm
         key={trip.updatedAt}
         fields={fields}
@@ -41,13 +35,16 @@ function TripSection({ tripCode, trip, onToast }) {
   );
 }
 
-// Trip-wide reminders: show up in everyone's "don't forget" list.
-function ChecklistSection({ tripCode, trip }) {
+// Trip-wide items for everyone: to buy or to arrange. They show on everyone's trip page, each person
+// ticks their own, and the reminders list who hasn't yet.
+function ChecklistSection({ tripCode, trip, members, onToast }) {
   const [text, setText] = useState('');
+  const [kind, setKind] = useState('buy');
   const list = trip.checklist ?? [];
-  const save = (next) => store.updateTrip(tripCode, { checklist: next });
+  const counts = checklistCounts(trip, members);
+  const save = (next) => store.updateTrip(tripCode, { checklist: next }).catch((e) => saveError(e, onToast));
   return (
-    <Section title={t.admin.checklist}>
+    <Section title={t.admin.checklist} open>
       <p className="muted small">{t.admin.checklistHint}</p>
       <form
         className="check-add"
@@ -55,21 +52,52 @@ function ChecklistSection({ tripCode, trip }) {
           e.preventDefault();
           const clean = text.trim().slice(0, 60);
           if (!clean || list.length >= 30) return;
-          save([...list, { id: newId(), text: clean }]);
+          save([...list, { id: newId(), text: clean, kind }]);
           setText('');
         }}
       >
+        <select value={kind} aria-label={t.admin.checkKind} onChange={(e) => setKind(e.target.value)}>
+          {CHECK_KINDS.map((k) => (
+            <option key={k} value={k}>{t.admin.checkKinds[k]}</option>
+          ))}
+        </select>
         <input value={text} maxLength={60} placeholder={t.admin.checklistPlaceholder} onChange={(e) => setText(e.target.value)} />
         <button className="btn btn-primary btn-small" disabled={!text.trim()}>{t.list.add}</button>
       </form>
       <ul className="check-list">
         {list.map((x) => (
           <li key={x.id} className="check-row">
-            <label><span>{x.text}</span></label>
+            <label>
+              <span>{t.admin.checkKinds[checkKind(x)].split(' ')[0]} {x.text}</span>
+              <small className="muted">{t.admin.checkedBy(counts[x.id] ?? 0, members.length)}</small>
+            </label>
             <button type="button" className="icon-btn" aria-label={t.list.remove} onClick={() => save(list.filter((y) => y.id !== x.id))}>✕</button>
           </li>
         ))}
       </ul>
+    </Section>
+  );
+}
+
+// Which background tabs the crew can open.
+function PagesSection({ tripCode, trip, onToast }) {
+  return (
+    <Section title={t.admin.pages}>
+      <p className="muted small">{t.admin.pagesHint}</p>
+      <div className="page-locks">
+        {LOCKABLE_PAGES.map((id) => (
+          <label key={id} className="toggle">
+            <input
+              type="checkbox"
+              checked={isPageOpen(trip, id)}
+              onChange={(e) =>
+                store.updateTripInfo(tripCode, { openPages: withPage(trip, id, e.target.checked) }).catch((err) => saveError(err, onToast))
+              }
+            />
+            <span>{isPageOpen(trip, id) ? '🔓' : '🔒'} {t.tabs[id]}</span>
+          </label>
+        ))}
+      </div>
     </Section>
   );
 }
@@ -79,7 +107,7 @@ function MessagesSection({ tripCode, messages }) {
   const [pinned, setPinned] = useState(false);
   const trimmed = text.trim();
   return (
-    <Section title={t.admin.messages} open>
+    <Section title={t.admin.messages}>
       <form
         className="message-form"
         onSubmit={async (e) => {
@@ -120,7 +148,7 @@ function MessagesSection({ tripCode, messages }) {
 function PeopleSection({ tripCode, members, me, onToast }) {
   const [editId, setEditId] = useState(null);
   return (
-    <Section title={t.admin.people} open>
+    <Section title={t.admin.people}>
       <ul className="admin-people">
         {members.map((m) => (
           <li key={m.id} data-member={m.name}>
@@ -192,9 +220,6 @@ function PhotoPicker({ label, onPick, onToast }) {
   );
 }
 
-const saveError = (e, onToast) =>
-  onToast(e?.code === 'permission-denied' ? t.admin.rulesNeeded : t.toast.failed(e?.message ?? String(e)));
-
 function SlideRow({ tripCode, slide, first, last, onMove, onToast }) {
   const [title, setTitle] = useState(slide.title ?? '');
   const [text, setText] = useState(slide.text ?? '');
@@ -244,7 +269,7 @@ function BannerSection({ tripCode, trip, banner, onToast }) {
   }
 
   return (
-    <Section title={t.admin.banner} open>
+    <Section title={t.admin.banner}>
       <p className="muted small">{t.admin.bannerHint}</p>
       <label className="toggle banner-photos-toggle">
         <input
@@ -340,17 +365,21 @@ function PasswordSection({ tripCode, onChanged, onToast }) {
   );
 }
 
-export default function AdminPanel({ tripCode, trip, members, messages, banner, me, setAdmin, onLogout, onToast }) {
+export default function AdminPanel({ tripCode, trip, members, groups, messages, banner, teams, pages, me, setAdmin, onLogout, onToast }) {
   return (
     <div className="admin">
       <div className="admin-top">
         <h1>{t.admin.title}</h1>
         <button className="btn btn-small" onClick={onLogout}>{t.admin.logout}</button>
       </div>
-      <BannerSection tripCode={tripCode} trip={trip} banner={banner} onToast={onToast} />
+      <RemindersSection tripCode={tripCode} trip={trip} members={members} groups={groups} teams={teams} onToast={onToast} />
+      <ChecklistSection tripCode={tripCode} trip={trip} members={members} onToast={onToast} />
+      <TeamsSection tripCode={tripCode} teams={teams} members={members} onToast={onToast} />
+      <InfoPagesSection tripCode={tripCode} pages={pages} onToast={onToast} />
       <TripSection tripCode={tripCode} trip={trip} onToast={onToast} />
-      <ChecklistSection tripCode={tripCode} trip={trip} />
+      <BannerSection tripCode={tripCode} trip={trip} banner={banner} onToast={onToast} />
       <MessagesSection tripCode={tripCode} messages={messages} />
+      <PagesSection tripCode={tripCode} trip={trip} onToast={onToast} />
       <PeopleSection tripCode={tripCode} members={members} me={me} onToast={onToast} />
       <PasswordSection tripCode={tripCode} onChanged={setAdmin} onToast={onToast} />
     </div>
