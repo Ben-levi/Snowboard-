@@ -4,14 +4,16 @@ import { myOpenTasks } from '../lib/groups.js';
 import { formatRange } from '../lib/tripInfo.js';
 import FlightsCard, { statusText } from './FlightsCard.jsx';
 import NotesCard from './NotesCard.jsx';
+import OnMeCard from './OnMeCard.jsx';
 import PeopleCard, { InfoList } from './PeopleCard.jsx';
 import SharedList from './SharedList.jsx';
 import SkiMap from './SkiMap.jsx';
+import TownMapCard from './TownMapCard.jsx';
 import WeatherCard from './WeatherCard.jsx';
 import WebcamsCard from './WebcamsCard.jsx';
 
 const T = t.trip;
-const JUMPS = ['list', 'map', 'flights', 'weather', 'webcams', 'notes', 'people'];
+const JUMPS = ['list', 'map', 'town', 'flights', 'weather', 'webcams', 'notes', 'people'];
 
 const jumpTo = (id) => document.getElementById(id)?.scrollIntoView({ behavior: 'smooth', block: 'start' });
 
@@ -69,13 +71,15 @@ function TripHeader({ trip, me, groups, isAdmin, onGoAdmin }) {
 }
 
 // First page: everything the crew shares. Weather and flights sit beside the list on wide screens.
-export default function HomeView({ tripCode, trip, me, members, groups, messages, weather, isAdmin, onGoAdmin, onToast }) {
+export default function HomeView({ tripCode, trip, me, members, groups, teams, messages, weather, isAdmin, onGoAdmin, onToast }) {
   return (
     <div className="trip-home">
       <TripHeader trip={trip} me={me} groups={groups} isAdmin={isAdmin} onGoAdmin={onGoAdmin} />
       <div className="col col-main">
+        <OnMeCard id="onme" tripCode={tripCode} trip={trip} me={me} members={members} groups={groups} teams={teams} onJumpTo={jumpTo} />
         <SharedList id="list" tripCode={tripCode} groups={groups} me={me} members={members} />
         <SkiMap id="map" />
+        <TownMapCard id="town" trip={trip} />
         <PeopleCard id="people" tripCode={tripCode} trip={trip} members={members} me={me} isAdmin={isAdmin} onToast={onToast} />
       </div>
       <div className="col col-side">

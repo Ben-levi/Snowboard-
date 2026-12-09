@@ -5,6 +5,7 @@ import { GEAR_BY_ID } from './data/gearCatalog.js';
 import { useTrip } from './hooks/useTrip.js';
 import { DEMO_TRIP, store } from './lib/store/index.js';
 import { checkPassword, hashPassword, MIN_PASSWORD } from './lib/admin.js';
+import { canOpenPage, isPageOpen } from './lib/pages.js';
 import { celebrate } from './lib/celebrate.js';
 import { isFullyGeared } from './lib/stats.js';
 import AdminPanel from './components/AdminPanel.jsx';
@@ -12,6 +13,8 @@ import Avatar from './components/Avatar.jsx';
 import CrewView from './components/CrewView.jsx';
 import GearView from './components/GearView.jsx';
 import HomeView from './components/HomeView.jsx';
+import InfoView from './components/InfoView.jsx';
+import LockedView from './components/LockedView.jsx';
 import MyListsView from './components/MyListsView.jsx';
 import { CreateTrip, PickMember, TripCodeForm } from './components/JoinScreen.jsx';
 import RequestsInbox from './components/RequestsInbox.jsx';
@@ -22,9 +25,11 @@ import SnowflakeMark from './components/SnowflakeMark.jsx';
 import { useWeather } from './hooks/useWeather.js';
 import { snowIntensity, windFactor } from './lib/weather.js';
 
-// The first tab is the trip itself; gear, the leaderboard and the game are the background pages.
+// The first tab is the trip itself, then the admin's info pages. Gear, the leaderboard, the game and
+// requests are background pages, locked for the crew until the admin opens them (src/lib/pages.js).
 const TABS = [
   { id: 'home' },
+  { id: 'info' },
   { id: 'mine' },
   { id: 'crew' },
   { id: 'game', href: './ride.html' },
@@ -182,8 +187,10 @@ function MeMenu({ tripCode, me, isAdmin, onAdmin, onAdminLogout, onSwitch, onLea
 }
 
 export default function App() {
-  const { tripCode, trip, members, requests, groups, messages, banner, me, isAdmin, error, joinTrip, leaveTrip, chooseMe, setAdmin } =
-    useTrip();
+  const {
+    tripCode, trip, members, requests, groups, messages, banner, teams, pages, me, isAdmin, error,
+    joinTrip, leaveTrip, chooseMe, setAdmin,
+  } = useTrip();
   const [tab, setTab] = useState('home');
   const [show3d, setShow3d] = useState(false);
   const [draft, setDraft] = useState(null);
@@ -253,21 +260,34 @@ export default function App() {
     // Borrowing is optional: its tab only appears once someone has asked or been asked.
     const usesRequests = requests.some((r) => r.fromId === me.id || r.toId === me.id);
     const tabs = TABS.filter((x) => (!x.adminOnly || isAdmin) && (!x.whenUsed || usesRequests || tab === x.id));
+    // Locked for the crew: the tab stays, with a lock, and opens a "not yet" card. The admin gets in.
+    const locked = (id) => !canOpenPage(trip, id, isAdmin);
+    const lockedForCrew = (id) => !isPageOpen(trip, id);
     body = (
       <>
         <Hero trip={trip} slides={banner} />
         <nav className="tabs" aria-label={t.brand}>
           {tabs.map((x) =>
-            x.href ? (
-              <a key={x.id} href={x.href} data-tab={x.id}>
-                <span className="tab-content"><span className="tab-label">{t.tabs[x.id]}</span></span>
+            x.href && !locked(x.id) ? (
+              <a key={x.id} href={x.href} data-tab={x.id} className={lockedForCrew(x.id) ? 'locked' : undefined}>
+                <span className="tab-content">
+                  {lockedForCrew(x.id) && <span className="tab-lock" aria-hidden>🔒</span>}
+                  <span className="tab-label">{t.tabs[x.id]}</span>
+                </span>
               </a>
             ) : (
-              <button key={x.id} className={tab === x.id ? 'on' : ''} data-tab={x.id} onClick={() => setTab(x.id)}>
+              <button
+                key={x.id}
+                className={`${tab === x.id ? 'on' : ''}${lockedForCrew(x.id) ? ' locked' : ''}`}
+                data-tab={x.id}
+                aria-label={lockedForCrew(x.id) ? t.locked.tab(t.tabs[x.id]) : undefined}
+                onClick={() => setTab(x.id)}
+              >
                 {tab === x.id && (
                   <motion.span layoutId="tab-pill" className="tab-pill" transition={{ type: 'spring', bounce: 0.2, duration: 0.4 }} />
                 )}
                 <span className="tab-content">
+                  {lockedForCrew(x.id) && <span className="tab-lock" aria-hidden>🔒</span>}
                   <span className="tab-label">{t.tabs[x.id]}</span>
                 </span>
                 {x.id === 'requests' && pendingIn > 0 && <span className="dot">{pendingIn}</span>}
@@ -283,6 +303,8 @@ export default function App() {
             exit={{ opacity: 0, y: -8 }}
             transition={{ duration: 0.22, ease: 'easeOut' }}
           >
+            {locked(tab) && <LockedView onHome={() => setTab('home')} />}
+            {isAdmin && lockedForCrew(tab) && <p className="admin-note">🔒 {t.locked.adminNote}</p>}
             {tab === 'home' && (
               <HomeView
                 tripCode={tripCode}
@@ -290,6 +312,7 @@ export default function App() {
                 me={me}
                 members={members}
                 groups={groups}
+                teams={teams}
                 messages={messages}
                 weather={weather}
                 isAdmin={isAdmin}
@@ -297,7 +320,10 @@ export default function App() {
                 onToast={setToast}
               />
             )}
-            {tab === 'mine' && (
+            {tab === 'info' && (
+              <InfoView pages={pages} teams={teams} members={members} me={me} isAdmin={isAdmin} onGoAdmin={() => setTab('admin')} />
+            )}
+            {tab === 'mine' && !locked('mine') && (
               <div className="mine-tab">
                 <MyListsView tripCode={tripCode} trip={trip} me={me} onShow3d={() => setShow3d(true)} />
                 {show3d ? (
@@ -309,17 +335,20 @@ export default function App() {
                 )}
               </div>
             )}
-            {tab === 'crew' && (
+            {tab === 'crew' && !locked('crew') && (
               <CrewView tripCode={tripCode} members={members} me={me} requests={requests} onRequest={onRequest} />
             )}
-            {tab === 'requests' && <RequestsInbox tripCode={tripCode} me={me} members={members} requests={requests} />}
+            {tab === 'requests' && !locked('requests') && <RequestsInbox tripCode={tripCode} me={me} members={members} requests={requests} />}
             {tab === 'admin' && isAdmin && (
               <AdminPanel
                 tripCode={tripCode}
                 trip={trip}
                 members={members}
+                groups={groups}
                 messages={messages}
                 banner={banner}
+                teams={teams}
+                pages={pages}
                 me={me}
                 setAdmin={setAdmin}
                 onLogout={logoutAdmin}

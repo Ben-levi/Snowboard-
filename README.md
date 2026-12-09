@@ -10,9 +10,11 @@ At the top of every page:
 The first page, **הטיול** (the trip), is everything the crew shares:
 
 - **Trip header:** name, resort and dates, plus the logistics the admin fills in (lodging, meeting point, emergency contact, notes). Two chips show your next flight and how many list items are on you, and links jump to each section.
+- **What's on me (מה עליי):** everything you still have to do, in one card. It shows the admin's items for everyone, split into 🛒 to buy and 📋 to arrange, which you tick for yourself. It also shows the shared-list items you took on, your groups (lesson group, room, car) with who else is in them, and the details you haven't filled in yet (phone, insurance).
 - **Shared list (רשימה משותפת):** split into groups such as documents, apartment, car or shared gear. Anyone can add a group or an item, tick it off, tap "אני לוקח/ת" to take it on, or tap the item to add a note or hand it to someone else. Filters show everything, what's still open, or only what's on you.
-- **Ski map (מפת המסלולים):** the Pas de la Casa and Grau Roig sectors of Grandvalira, drawn from the OpenStreetMap runs and lifts baked for the game, over a shaded relief with 100 m contour lines (`relief.png`, made at build time by `src/lib/relief.js`). Tap a run or lift for its name, level and length. Full screen adds zoom buttons and run names, and there's a link to grandvalira.com.
-- **Weather (מזג האוויר באנדורה):** live conditions and a 7-day outlook for Pas de la Casa from [Open-Meteo](https://open-meteo.com) (free, no API key, refreshed every 30 minutes), plus the snow on the ground at the town's lowest point (the north-east end by the French border, ~2,050 m, found from the baked terrain and OSM buildings). That depth is Open-Meteo's model estimate, not a measuring station. The background snow follows the weather.
+- **Ski map (מפת המסלולים):** the Pas de la Casa sector of Grandvalira (its runs and lifts east of the Coma Blanca col, plus the town), drawn from the OpenStreetMap runs and lifts baked for the game, over a shaded relief with 100 m contour lines (`relief.png`, made at build time by `src/lib/relief.js`). Tap a run or lift for its name, level and length. Full screen adds zoom buttons and run names, and there's a link to grandvalira.com.
+- **Weather (מזג האוויר באנדורה):** live conditions and a 7-day outlook for Pas de la Casa from [Open-Meteo](https://open-meteo.com) (free, no API key, refreshed every 30 minutes), plus the snow on the ground at the town's lowest point (the north-east end by the French border, ~2,050 m, found from the baked terrain and OSM buildings). That depth is Open-Meteo's model estimate, not a measuring station. The background snow follows the weather. Under it, snow-forecast.com's own widget gives a second 6-day forecast for mid-mountain, with a link to its full page.
+- **Town map (מפת העיירה):** Pas de la Casa on OpenStreetMap's embedded map (streets, shops, hotels), with links to open it full screen, to Google Maps and, once the admin has filled in the lodging, to navigate there.
 - **Webcams (מצלמות):** feratel's live player for the cameras at Pas de la Casa, Coll Blanc and Grau Roig (`src/data/webcams.js`), one at a time, with a button to open the camera's own page full screen. The player addresses are the embed links feratel publishes on each camera page.
 - **Flights (טיסות):** add a flight number with its date and times. Everyone marks whether they're on it, and each flight shows a schedule-based status (in N days, today, in the air, done) and a **מעקב חי** link to the flight's live page on Flightradar24. The free ADS-B APIs don't allow browser requests, so live positions aren't pulled into the app.
 - **Notes (פתקים):** short notes anyone can post, with the author and date. You can delete your own; the admin can pin or delete any note.
@@ -20,13 +22,20 @@ The first page, **הטיול** (the trip), is everything the crew shares:
 
 On phones the sections stack (weather and flights first). On wide screens, weather, flights and notes sit beside the list.
 
-The background pages:
+The second page, **מידע** (info), has the crew's groups (lessons, rooms, cars, each with its people and details) and the admin's info pages (getting there, ski pass, the apartment...). In those pages, web addresses and phone numbers can be tapped.
+
+The background pages are **locked for the crew** until the admin opens them (Admin → "עמודים פתוחים לחבר׳ה"). A locked tab shows 🔒 and a "not yet" card. The admin always gets in. This lock is in the app only: `ride.html` can still be opened by its address.
 
 - **My gear (הציוד שלי):** personal lists (what to buy, don't forget, packing from the gear catalog) and the 3D rider with each body part's gear.
 - **Ranking (דירוג):** the gear leaderboard with podium and badges, plus everyone's gear and a "who has…?" search for borrowing.
 - **Game (משחק):** the snowboard simulation (`ride.html`, below).
 - **Requests (בקשות):** optional, and the tab only appears once someone has asked or been asked. Ask to borrow, and the owner lends or declines.
-- **Admin (ניהול):** behind the trip's admin password. Edit trip details, add trip-wide checklist items, post and pin messages, set each person's instructor and lessons, and change the password.
+- **Admin (ניהול):** behind the trip's admin password.
+  - **Reminders (תזכורות):** who still has what open. Each person has a WhatsApp button that opens a ready message to their phone (Israeli 05x numbers get 972), and there's one message for the crew's WhatsApp group.
+  - **What everyone has to buy and arrange:** each item shows how many people ticked it.
+  - **Groups and info pages:** create and edit them.
+  - **Which pages are open:** lock or open each background page.
+  - **Also:** trip details, banner, messages, people (instructor, lessons) and the password.
 
 Join with a **trip code** (for example `ALPS26`). A new code asks for a trip name and an **admin password**, and the creator is logged in as admin. Others unlock admin mode from the profile menu. Share the invite link (`?trip=ALPS26`) from the profile menu.
 
@@ -47,7 +56,7 @@ Without Firebase config the app runs in **demo mode**. Data stays in your browse
 1. Create a project at <https://console.firebase.google.com> (the free Spark plan is plenty).
 2. **Build → Authentication → Sign-in method** → enable **Anonymous**.
 3. **Build → Firestore Database** → create a database (production mode).
-4. **Firestore → Rules** → paste the contents of [`firestore.rules`](firestore.rules) → Publish. Paste them again whenever the file changes. Notes need the current rules to save their author (with older rules they're saved without one), and banner slides need them at all: with older rules the banner stays empty and saving a slide says the rules need updating.
+4. **Firestore → Rules** → paste the contents of [`firestore.rules`](firestore.rules) → Publish. Paste them again whenever the file changes. Notes need the current rules to save their author (with older rules they're saved without one). Banner slides, groups and info pages need them at all: with older rules those stay empty, and saving one says the rules need updating.
 5. **Project settings → Your apps → Web app (`</>`)** → register an app and copy its config values.
 6. Locally: copy `.env.example` to `.env.local` and fill in the values.
 
@@ -68,6 +77,11 @@ src/data/gearCatalog.js     gear sections + items (ski / snowboard aware)
 src/data/infoFields.js      trip details + personal details form fields
 src/lib/admin.js            admin password hashing + session check
 src/lib/groups.js           the shared list: groups, items, notes, who takes what
+src/lib/teams.js            crew groups: lessons, rooms, cars
+src/lib/infoPages.js        info pages + linkify (links and phone numbers)
+src/lib/reminders.js        what's open per person, WhatsApp messages and links
+src/lib/pages.js            which tabs are locked for the crew
+src/lib/maps.js             town map (OpenStreetMap), Google Maps links, snow-forecast.com addresses
 src/lib/flights.js          flight numbers, schedule status, live-tracking link
 src/lib/tripInfo.js         trip dates, countdown, message order
 src/lib/stats.js            owned count, readiness, badges, ranking

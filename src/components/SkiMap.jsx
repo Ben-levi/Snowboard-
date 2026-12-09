@@ -1,18 +1,15 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { t } from '../i18n/he.js';
 
-// Ski map of the Pas de la Casa and Grau Roig sectors of Grandvalira, drawn from the OpenStreetMap runs and
-// lifts baked for the ride game (public/resort/pas-de-la-casa) over a shaded relief made at build time.
+// Ski map of the Pas de la Casa sector of Grandvalira, drawn from the OpenStreetMap runs and lifts baked
+// for the ride game (public/resort/pas-de-la-casa) over a shaded relief made at build time.
 const M = t.trip.map;
 const DIR = `${import.meta.env.BASE_URL}resort/pas-de-la-casa/`;
 const OFFICIAL = 'https://www.grandvalira.com';
 
 export const RUN_COLORS = { novice: '#2f9e44', easy: '#1c6dd0', intermediate: '#e03131', advanced: '#1b1f24', expert: '#1b1f24', freeride: '#e8590c' };
 const runColor = (d) => RUN_COLORS[d] ?? '#868e96';
-const TOWNS = [
-  { name: M.towns.pas, x: 470, z: 640 },
-  { name: M.towns.grau, x: -2330, z: 1080 },
-];
+const TOWNS = [{ name: M.towns.pas, x: 430, z: -340 }];
 
 const path = (pts) => `M${pts.map(([x, z]) => `${Math.round(x)} ${Math.round(z)}`).join('L')}`;
 const ring = (pts) => `${path(pts)}Z`;
@@ -21,14 +18,23 @@ const length = (pts) => pts.reduce((s, p, i) => (i ? s + Math.hypot(p[0] - pts[i
 const isName = (n) => n && !/^\d+$/.test(n.trim());
 const meanX = (pts) => pts.reduce((sum, p) => sum + p[0], 0) / pts.length;
 
-// The part of the baked area to show: around Grandvalira's runs and lifts (the French runs at the east
-// edge belong to another resort), inside the relief, with a margin.
-export function mapView(meta, f, pad = 260) {
+// The Pas de la Casa sector, in the baked map's metres (x east, z south of the bake centre):
+// its runs and lifts lie east of the Coma Blanca col (x > -1950; Grau Roig and the sectors beyond are
+// further west), the French resort's runs start past x 2500, and the town sits at x 220-630, z -260-350.
+export const PAS_SECTOR = { minX: -1950, maxX: 2500, town: { x0: 200, x1: 650, z0: -280, z1: 360 } };
+
+// The part of the baked area to show: the sector's runs and lifts plus the town, inside the relief,
+// with a margin.
+export function mapView(meta, f, { pad = 260, sector = PAS_SECTOR } = {}) {
   const w = meta.near.cols * meta.near.cell;
   const h = meta.near.rows * meta.near.cell;
-  const lines = [...f.pistes.map((p) => p.line), ...f.lifts.map((l) => l.line)].filter((line) => meanX(line) < 2500);
-  const xs = lines.flat().map((p) => p[0]);
-  const zs = lines.flat().map((p) => p[1]);
+  const lines = [...f.pistes.map((p) => p.line), ...f.lifts.map((l) => l.line)].filter((line) => {
+    const x = meanX(line);
+    return x >= sector.minX && x < sector.maxX;
+  });
+  const town = sector.town;
+  const xs = [...lines.flat().map((p) => p[0]), ...(town ? [town.x0, town.x1] : [])];
+  const zs = [...lines.flat().map((p) => p[1]), ...(town ? [town.z0, town.z1] : [])];
   const x0 = Math.max(-w / 2, Math.min(...xs) - pad);
   const x1 = Math.min(w / 2, Math.max(...xs) + pad);
   const z0 = Math.max(-h / 2, Math.min(...zs) - pad);
@@ -151,10 +157,9 @@ function FullMap({ view, f, selected, onPick, onClose }) {
   useEffect(() => {
     const el = scroller.current;
     if (!el) return;
-    // Start on Pas de la Casa.
-    const town = TOWNS[0];
-    el.scrollLeft = ((town.x - view.x0) / view.w) * el.scrollWidth - el.clientWidth / 2;
-    el.scrollTop = ((town.z - view.z0) / view.h) * el.scrollHeight - el.clientHeight / 2;
+    // Start in the middle of the sector.
+    el.scrollLeft = (el.scrollWidth - el.clientWidth) / 2;
+    el.scrollTop = (el.scrollHeight - el.clientHeight) / 2;
   }, [view]);
 
   return (

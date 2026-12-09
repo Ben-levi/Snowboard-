@@ -144,6 +144,26 @@ export function createFirestoreAdapter() {
       await deleteDoc(ref(code, 'banner', id));
     },
 
+    // ---- Crew groups (lessons, rooms, cars) ----
+    listenTeams: (code, cb, onError) => listen(col(code, 'teams'), cb, onError),
+    addTeam: (code, team) => add(col(code, 'teams'), team),
+    updateTeam: (code, id, data) => patch(ref(code, 'teams', id), data),
+
+    async deleteTeam(code, id) {
+      await ready;
+      await deleteDoc(ref(code, 'teams', id));
+    },
+
+    // ---- Info pages ----
+    listenPages: (code, cb, onError) => listen(col(code, 'pages'), cb, onError),
+    addPage: (code, page) => add(col(code, 'pages'), page),
+    updatePage: (code, id, data) => patch(ref(code, 'pages', id), data),
+
+    async deletePage(code, id) {
+      await ready;
+      await deleteDoc(ref(code, 'pages', id));
+    },
+
     // ---- Borrow requests ----
     listenRequests: (code, cb, onError) => listen(col(code, 'requests'), cb, onError),
 

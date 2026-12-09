@@ -116,5 +116,30 @@ export function seedDemoTrip(now = Date.now()) {
     'demo-slide-2': { title: 'לא לשכוח ביטוח מודפס', text: 'כל אחד מביא עותק מודפס, גם אם יש בטלפון.', image: '', order: 1, createdAt: now, updatedAt: now },
   };
 
-  return { info, members, groups, messages, banner };
+  // The admin's items for everyone; each person ticks their own (member.todo.shared).
+  const checklist = [
+    { id: 'c-ins', text: 'ביטוח נסיעות עם הרחבת סקי', kind: 'arrange' },
+    { id: 'c-pass', text: 'לשלוח לעומר תמונת דרכון לסקי פס', kind: 'arrange' },
+    { id: 'c-warm', text: 'מחממי ידיים', kind: 'buy' },
+    { id: 'c-plug', text: 'מתאם לשקע אירופאי', kind: 'buy' },
+  ];
+  members['demo-maya'].todo = { shared: { 'c-ins': true, 'c-pass': true } };
+  members['demo-omer'].todo = { shared: { 'c-ins': true, 'c-pass': true, 'c-plug': true } };
+
+  const team = (name, kind, details, ids, i) => ({ name, kind, details, members: ids, createdAt: now + i, updatedAt: now });
+  const teams = {
+    'demo-t-beg': team('מתחילים עם ז׳ורדי', 'lesson', '3 בקרים, 09:00-12:00. נפגשים ליד בית הספר לסקי בגראו רויג.', ['demo-noa', 'demo-ido'], 0),
+    'demo-t-free': team('גולשים חופשי', 'lesson', 'בלי מדריך. נפגשים ב-12:30 בבר של המירדור.', ['demo-maya', 'demo-omer'], 1),
+    'demo-t-12': team('דירה 12', 'room', 'קומה 2. המפתח בתיבה, הקוד בוואטסאפ.', ['demo-maya', 'demo-noa'], 2),
+    'demo-t-14': team('דירה 14', 'room', 'קומה 3.', ['demo-omer', 'demo-ido'], 3),
+  };
+
+  const page = (title, emoji, body, order) => ({ title, emoji, body, order, createdAt: now + order, updatedAt: now });
+  const pages = {
+    'demo-p-go': page('איך מגיעים', '✈️', 'טסים לברצלונה. ההסעה לאנדורה יוצאת 11:30 מטרמינל 1 (כ-3 שעות).\n\nמי שמגיע בטיסה אחרת: להודיע לעומר, 050-1234567.', 0),
+    'demo-p-pass': page('סקי פס', '🎫', 'הסקי פס מוזמן מראש לכולם (6 ימים, כל העמק). אוספים בקופות של פאס דה לה קאסה עם דרכון.\n\nמפת המסלולים: https://www.grandvalira.com/en/ski-map', 1),
+    'demo-p-flat': page('הדירה', '🏠', 'Apartaments Font, דירות 12 ו-14.\nצ׳ק-אין מ-16:00, צ׳ק-אאוט עד 10:00.\nנעלי סקי משאירים בחדר הציוד למטה.', 2),
+  };
+
+  return { info, checklist, members, groups, messages, banner, teams, pages };
 }

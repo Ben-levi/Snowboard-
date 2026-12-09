@@ -55,6 +55,24 @@ service cloud.firestore {
         && d.order is number;
     }
 
+    // Crew groups the admin sets up: ski lessons, rooms, cars.
+    function validTeam(d) {
+      return d.keys().hasOnly(['name', 'kind', 'details', 'members', 'createdAt', 'updatedAt'])
+        && d.name is string && d.name.size() > 0 && d.name.size() <= 40
+        && d.kind in ['lesson', 'room', 'car', 'other']
+        && shortString(d.details, 300)
+        && d.members is list && d.members.size() <= 40;
+    }
+
+    // Info pages the admin writes (plain text).
+    function validPage(d) {
+      return d.keys().hasOnly(['title', 'emoji', 'body', 'order', 'createdAt', 'updatedAt'])
+        && d.title is string && d.title.size() > 0 && d.title.size() <= 60
+        && shortString(d.emoji, 16)
+        && shortString(d.body, 5000)
+        && d.order is number;
+    }
+
     match /trips/{code} {
       allow get: if signedIn();
       allow list, delete: if false;
@@ -83,6 +101,18 @@ service cloud.firestore {
       match /banner/{slideId} {
         allow read: if signedIn();
         allow create, update: if signedIn() && validSlide(request.resource.data);
+        allow delete: if signedIn();
+      }
+
+      match /teams/{teamId} {
+        allow read: if signedIn();
+        allow create, update: if signedIn() && validTeam(request.resource.data);
+        allow delete: if signedIn();
+      }
+
+      match /pages/{pageId} {
+        allow read: if signedIn();
+        allow create, update: if signedIn() && validPage(request.resource.data);
         allow delete: if signedIn();
       }
 

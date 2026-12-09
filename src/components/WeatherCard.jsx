@@ -1,9 +1,29 @@
 import { t } from '../i18n/he.js';
+import { SNOW_FORECAST } from '../lib/maps.js';
 import { PAS_DE_LA_CASA, TOWN_LOW_POINT } from '../lib/weather.js';
 
 const w = t.trip.weather;
 const dayName = (iso, i) => (i === 0 ? w.today : new Intl.DateTimeFormat('he-IL', { weekday: 'short' }).format(new Date(`${iso}T12:00:00`)));
 const clock = (ms) => new Intl.DateTimeFormat('he-IL', { hour: '2-digit', minute: '2-digit' }).format(new Date(ms));
+
+// snow-forecast.com's own widget for Pas de la Casa at mid-mountain, under the Open-Meteo forecast,
+// with a link to its full 6-day page (also the way in if the widget doesn't load).
+function SnowForecast() {
+  return (
+    <div className="snow-forecast">
+      <div className="card-head">
+        <b>
+          {w.more} · <bdi dir="ltr" className="site-name">{w.moreSite}</bdi>
+        </b>
+        <a className="btn btn-small" href={SNOW_FORECAST.page} target="_blank" rel="noreferrer">{w.moreOpen}</a>
+      </div>
+      <p className="muted small">{w.moreHint}</p>
+      <div className="snow-forecast-frame">
+        <iframe src={SNOW_FORECAST.widget} title={w.moreAria} loading="lazy" scrolling="no" />
+      </div>
+    </div>
+  );
+}
 
 // Live conditions and a 7-day outlook for Pas de la Casa (Open-Meteo, refreshed every 30 minutes).
 export default function WeatherCard({ weather, id }) {
@@ -51,6 +71,7 @@ export default function WeatherCard({ weather, id }) {
           </ul>
         </>
       )}
+      <SnowForecast />
     </section>
   );
 }
