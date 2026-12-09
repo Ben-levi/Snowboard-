@@ -42,10 +42,10 @@ export const t = {
 
   // The first page: everything the crew shares.
   trip: {
-    jump: { list: 'רשימה', map: 'מפה', flights: 'טיסות', weather: 'מזג אוויר', webcams: 'מצלמות', notes: 'פתקים', people: 'אנשים' },
+    jump: { list: 'רשימה', map: 'מפה', town: 'העיירה', flights: 'טיסות', weather: 'מזג אוויר', webcams: 'מצלמות', notes: 'פתקים', people: 'אנשים' },
     map: {
       title: 'מפת המסלולים',
-      aria: 'מפת המסלולים והמעליות של פאס דה לה קאסה וגראו רויג',
+      aria: 'מפת המסלולים והמעליות של פאס דה לה קאסה',
       fullScreen: 'מסך מלא',
       close: 'סגירה',
       zoomIn: 'הגדלה',
@@ -53,7 +53,7 @@ export const t = {
       loading: 'טוען מפה…',
       failed: 'המפה לא נטענה.',
       tapHint: 'לחצו על מסלול או מעלית כדי לראות את השם.',
-      towns: { pas: 'Pas de la Casa', grau: 'Grau Roig' },
+      towns: { pas: 'Pas de la Casa' },
       levels: { novice: 'ירוקה', easy: 'כחולה', intermediate: 'אדומה', advanced: 'שחורה', expert: 'שחורה', freeride: 'פרירייד' },
       lift: 'מעלית',
       liftTypes: {
@@ -68,8 +68,16 @@ export const t = {
       unnamedRun: 'מסלול',
       unnamedLift: 'מעלית',
       km: (n) => `${n} ק״מ`,
-      credit: 'הסקטורים פאס דה לה קאסה וגראו רויג. נתונים © OpenStreetMap.',
+      credit: 'הסקטור של פאס דה לה קאסה. נתונים © OpenStreetMap.',
       official: 'האתר של Grandvalira ↗',
+    },
+    town: {
+      title: 'מפת העיירה',
+      aria: 'מפת העיירה פאס דה לה קאסה',
+      fullScreen: 'מסך מלא ↗',
+      toLodging: '🧭 ניווט ללינה',
+      google: 'פתיחה בגוגל מפות ↗',
+      credit: 'מפה © OpenStreetMap contributors.',
     },
     onMe: (n) => (n === 1 ? 'פריט אחד ברשימה עליך' : `${n} פריטים ברשימה עליך`),
     nextFlight: 'הטיסה הבאה',
@@ -86,6 +94,11 @@ export const t = {
       depth: (cm) => `${cm} ס״מ`,
       depthWhere: (m) => `בנקודה הנמוכה, בגובה ${m} מ׳`,
       today: 'היום',
+      more: 'תחזית נוספת',
+      moreSite: 'snow-forecast.com',
+      moreHint: 'תחזית 6 ימים לאמצע ההר, מחולקת לבוקר, צהריים ולילה.',
+      moreOpen: 'תחזית מלאה ↗',
+      moreAria: 'תחזית snow-forecast.com לפאס דה לה קאסה',
     },
     webcams: {
       title: 'מצלמות',

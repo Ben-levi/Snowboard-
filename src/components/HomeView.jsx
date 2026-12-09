@@ -8,11 +8,12 @@ import OnMeCard from './OnMeCard.jsx';
 import PeopleCard, { InfoList } from './PeopleCard.jsx';
 import SharedList from './SharedList.jsx';
 import SkiMap from './SkiMap.jsx';
+import TownMapCard from './TownMapCard.jsx';
 import WeatherCard from './WeatherCard.jsx';
 import WebcamsCard from './WebcamsCard.jsx';
 
 const T = t.trip;
-const JUMPS = ['list', 'map', 'flights', 'weather', 'webcams', 'notes', 'people'];
+const JUMPS = ['list', 'map', 'town', 'flights', 'weather', 'webcams', 'notes', 'people'];
 
 const jumpTo = (id) => document.getElementById(id)?.scrollIntoView({ behavior: 'smooth', block: 'start' });
 
@@ -78,6 +79,7 @@ export default function HomeView({ tripCode, trip, me, members, groups, teams, m
         <OnMeCard id="onme" tripCode={tripCode} trip={trip} me={me} members={members} groups={groups} teams={teams} onJumpTo={jumpTo} />
         <SharedList id="list" tripCode={tripCode} groups={groups} me={me} members={members} />
         <SkiMap id="map" />
+        <TownMapCard id="town" trip={trip} />
         <PeopleCard id="people" tripCode={tripCode} trip={trip} members={members} me={me} isAdmin={isAdmin} onToast={onToast} />
       </div>
       <div className="col col-side">
