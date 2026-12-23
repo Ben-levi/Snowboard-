@@ -1,0 +1,14 @@
+# The photo Worker: stores the trip's photos in R2 and serves them (README "Photos on Cloudflare R2").
+# Deployed by .github/workflows/deploy.yml, which also passes FIREBASE_PROJECT_ID (--var).
+name = "snow-crew-photos"
+main = "src/index.js"
+compatibility_date = "2026-10-01"
+workers_dev = true
+
+[[r2_buckets]]
+binding = "PHOTOS"
+bucket_name = "snow-crew-photos"
+
+[vars]
+# Pages that may upload from the browser: GitHub Pages, and vite dev / preview.
+ALLOWED_ORIGINS = "https://ben-levi.github.io,http://localhost:5173,http://localhost:4173"

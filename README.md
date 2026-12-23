@@ -69,6 +69,21 @@ Without Firebase config the app runs in **demo mode**. Data stays in your browse
 
 The Firebase web config isn't secret (it ships to every browser). Access is controlled by `firestore.rules`.
 
+## Photos on Cloudflare R2 (optional)
+
+Banner photos can live in a Cloudflare R2 bucket instead of inside the database: sharper (up to 2000 px instead of 1200), and the trip data stays small. A small Cloudflare Worker ([`worker/`](worker)) takes the uploads and serves the photos; the slide keeps only the photo's address.
+
+1. Cloudflare → **R2** → a bucket named `snow-crew-photos` (it already exists for this trip).
+2. Cloudflare → **My Profile → API Tokens → Create Token** → template **Edit Cloudflare Workers**, your account → copy the token.
+3. Repo **Settings → Secrets and variables → Actions** → add `CLOUDFLARE_API_TOKEN` (the token) and `CLOUDFLARE_ACCOUNT_ID` (Cloudflare → **Workers & Pages** → Account ID).
+4. Push to `main`: the workflow tests and deploys the Worker, then builds the app with its address (`VITE_MEDIA_URL`).
+
+Uploads need the app's anonymous Firebase sign-in (the Worker checks the ID token, as the rules do), are limited to 5 MB and must really be a JPEG, PNG or WebP. Photo addresses use random keys.
+
+Without the secrets, in demo mode, or when an upload fails, photos are saved in the database as before, and photos saved either way keep showing. No rules change is needed: `firestore.rules` already accepts a short address as a slide image.
+
+Locally: `npx wrangler dev --config worker/wrangler.toml --var FIREBASE_PROJECT_ID:<your project id>`, and `VITE_MEDIA_URL=http://localhost:8787` in `.env.local`.
+
 ## Project layout
 
 ```
@@ -86,6 +101,8 @@ src/lib/flights.js          flight numbers, schedule status, live-tracking link
 src/lib/tripInfo.js         trip dates, countdown, message order
 src/lib/stats.js            owned count, readiness, badges, ranking
 src/lib/store/              Firestore adapter + localStorage demo adapter (same interface)
+src/lib/media.js            photo uploads to the R2 Worker (falls back to data URLs)
+worker/                     Cloudflare Worker that stores and serves the photos in R2
 src/components/RiderModel   the Blender-built rider (glTF) on a dark studio stage
 src/components/Rider3D      fallback 3D rider made from primitives
 src/components/RiderSpline  rider designed in Spline (optional, via VITE_SPLINE_SCENE)
