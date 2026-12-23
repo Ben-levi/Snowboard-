@@ -1,5 +1,6 @@
 // Banner slides the manager posts at the top of every page: { title, text, image, order, createdAt }.
-// image is a JPEG data URL, shrunk in the browser (src/lib/images.js) so it fits in the database.
+// image is the photo's address on R2 (src/lib/media.js), or without the photo Worker a JPEG data URL
+// shrunk in the browser (src/lib/images.js) so it fits in the database.
 
 export const MAX_TITLE = 60;
 export const MAX_TEXT = 200;
