@@ -100,6 +100,14 @@ export const t = {
       moreOpen: 'תחזית מלאה ↗',
       moreAria: 'תחזית snow-forecast.com לפאס דה לה קאסה',
     },
+    grandvalira: {
+      title: 'מצב המסלולים בגרנדואלירה',
+      site: 'לאתר ↗',
+      km: 'ק״מ פתוחים לגלישה',
+      slopes: 'מסלולים פתוחים',
+      updated: (when) => `לפי האתר של Grandvalira · עודכן ${when}`,
+      noData: 'המספרים מתעדכנים פעם ביום מהאתר של Grandvalira. לחצו לפרטים המלאים.',
+    },
     webcams: {
       title: 'מצלמות',
       fullScreen: 'מסך מלא ↗',
@@ -108,7 +116,7 @@ export const t = {
     },
     flights: {
       title: 'טיסות',
-      empty: 'עוד אין טיסות. הוסיפו מספר טיסה, וכל אחד יסמן אם הוא עליה.',
+      empty: 'עוד אין טיסות. הוסיפו מספר טיסה כדי לעקוב אחריה.',
       add: '+ הוספת טיסה',
       number: 'מספר טיסה',
       numberPlaceholder: 'LY 395',

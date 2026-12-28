@@ -603,6 +603,7 @@ input, select, textarea { font: inherit; color: inherit; }
 .trip-home .card > h2 { margin-bottom: 10px; }
 /* Phone order: what you check most first. */
 .trip-home .weather-card { order: 1; }
+.trip-home .grandvalira-card { order: 1; }
 .trip-home .webcams-card { order: 2; }
 .trip-home .flights-card { order: 3; }
 .trip-home .shared-list { order: 4; }
@@ -966,3 +967,12 @@ a.btn { text-decoration: none; display: inline-flex; align-items: center; }
 .note-form .note-name { width: 100%; font: inherit; padding: 8px 10px; border: 1px solid var(--line); border-radius: 10px; }
 .item-row.read-only .item-check { cursor: default; color: var(--muted, #7a8aa0); font-weight: 700; }
 .item-row.read-only .item-main { cursor: default; }
+
+/* Grandvalira slope report card (links to Grandvalira's own page). */
+.grandvalira-card { display: block; color: inherit; text-decoration: none; }
+.grandvalira-card:hover { border-color: var(--brand); }
+.gv-stats { display: flex; gap: 12px; flex-wrap: wrap; margin: 4px 0 6px; }
+.gv-stat { flex: 1 1 120px; display: flex; flex-direction: column; gap: 2px; background: var(--surface); border: 1px solid var(--line); border-radius: 12px; padding: 10px 12px; }
+.gv-stat b { font-size: 1.6rem; line-height: 1.1; }
+.gv-total { font-size: 0.95rem; color: var(--muted); font-weight: 600; }
+.gv-stat span:last-child { font-size: 0.85rem; color: var(--muted); }
