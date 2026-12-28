@@ -58,6 +58,9 @@ export function createFirestoreAdapter() {
   return {
     mode: 'firebase',
 
+    // The signed-in (anonymous) user's ID token, which the photo Worker asks for (src/lib/media.js).
+    idToken: async () => (await ready).user.getIdToken(),
+
     // ---- Trip ----
     async getTrip(code) {
       await ready;

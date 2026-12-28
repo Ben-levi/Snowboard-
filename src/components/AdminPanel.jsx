@@ -6,7 +6,7 @@ import { newId } from '../lib/groups.js';
 import { sortMessages } from '../lib/tripInfo.js';
 import { MAX_TEXT, MAX_TITLE, moveSlide, nextOrder, sortSlides } from '../lib/banner.js';
 import { DEFAULT_COUNTDOWN } from '../lib/countdown.js';
-import { shrinkImage } from '../lib/images.js';
+import { preparePhoto } from '../lib/media.js';
 import { store } from '../lib/store/index.js';
 import { LOCKABLE_PAGES, isPageOpen, withPage } from '../lib/pages.js';
 import { CHECK_KINDS, checkKind, checklistCounts } from '../lib/reminders.js';
@@ -191,8 +191,9 @@ function PeopleSection({ tripCode, members, me, onToast }) {
   );
 }
 
-// Picks a photo and shrinks it; reports the data URL (or an error toast).
-function PhotoPicker({ label, onPick, onToast }) {
+// Picks a photo and prepares it (src/lib/media.js): uploaded to R2 when that's set up, otherwise shrunk
+// into a data URL. Reports the image (or an error toast).
+function PhotoPicker({ tripCode, label, onPick, onToast }) {
   const [busy, setBusy] = useState(false);
   return (
     <label className={`btn btn-small photo-pick${busy ? ' busy' : ''}`}>
@@ -208,7 +209,7 @@ function PhotoPicker({ label, onPick, onToast }) {
           if (!file) return;
           setBusy(true);
           try {
-            onPick(await shrinkImage(file));
+            onPick(await preparePhoto(file, tripCode, store));
           } catch {
             onToast(t.admin.imageFailed);
           } finally {
@@ -236,7 +237,7 @@ function SlideRow({ tripCode, slide, first, last, onMove, onToast }) {
           {changed && (
             <button className="btn btn-small btn-primary" onClick={() => update({ title: title.trim(), text: text.trim() })}>{t.save}</button>
           )}
-          <PhotoPicker label={slide.image ? t.admin.changePhoto : t.admin.choosePhoto} onPick={(image) => update({ image })} onToast={onToast} />
+          <PhotoPicker tripCode={tripCode} label={slide.image ? t.admin.changePhoto : t.admin.choosePhoto} onPick={(image) => update({ image })} onToast={onToast} />
           {slide.image && <button className="btn btn-small" onClick={() => update({ image: '' })}>{t.admin.removePhoto}</button>}
           <button className="btn btn-small" disabled={first} onClick={() => onMove(-1)} aria-label={t.admin.moveUp}>↑</button>
           <button className="btn btn-small" disabled={last} onClick={() => onMove(1)} aria-label={t.admin.moveDown}>↓</button>
@@ -317,7 +318,7 @@ function BannerSection({ tripCode, trip, banner, onToast }) {
           <input value={title} maxLength={MAX_TITLE} placeholder={t.admin.slideTitle} aria-label={t.admin.slideTitle} onChange={(e) => setTitle(e.target.value)} />
           <input value={text} maxLength={MAX_TEXT} placeholder={t.admin.slideText} aria-label={t.admin.slideText} onChange={(e) => setText(e.target.value)} />
           <div className="row-actions">
-            <PhotoPicker label={image ? t.admin.changePhoto : t.admin.choosePhoto} onPick={setImage} onToast={onToast} />
+            <PhotoPicker tripCode={tripCode} label={image ? t.admin.changePhoto : t.admin.choosePhoto} onPick={setImage} onToast={onToast} />
             <button className="btn btn-small btn-primary" disabled={!ok || busy}>+ {t.admin.addSlide}</button>
           </div>
         </div>

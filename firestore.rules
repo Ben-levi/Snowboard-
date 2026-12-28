@@ -46,7 +46,7 @@ service cloud.firestore {
         && (!('by' in d) || shortString(d.by, 40));
     }
 
-    // Banner slides; image is a shrunk JPEG data URL (the app keeps it under ~450 KB).
+    // Banner slides; image is a photo URL on R2, or a shrunk JPEG data URL (the app keeps it under ~450 KB).
     function validSlide(d) {
       return d.keys().hasOnly(['title', 'text', 'image', 'order', 'createdAt', 'updatedAt'])
         && shortString(d.title, 60)
