@@ -1,8 +1,40 @@
 import { t } from '../i18n/he.js';
-import { CHECKED, LINKS, RESORTS, SECTORS, runCount, totalKm } from '../data/andorraSki.js';
+import { ABARSET, ABARSET_CHECKED, ABARSET_EVENTS, CHECKED, LINKS, RESORTS, SECTORS, runCount, totalKm } from '../data/andorraSki.js';
 
 const A = t.trip.andorra;
 const COLOURS = ['green', 'blue', 'red', 'black'];
+const B = A.abarset;
+const DAY = new Intl.DateTimeFormat('he-IL', { weekday: 'short', day: 'numeric', month: 'numeric', timeZone: 'UTC' });
+const dayLabel = (iso) => DAY.format(new Date(`${iso}T12:00:00Z`));
+
+// L'Abarset: what it is, its programme for our week, and links to its own agenda and photo gallery.
+function Abarset() {
+  return (
+    <details className="ai-more ai-abarset" open>
+      <summary>{B.title}</summary>
+      <p className="small">{B.about}</p>
+      <ul className="ai-list">
+        {B.facts.map((line) => <li key={line}>{line}</li>)}
+      </ul>
+      <h3 className="ai-sub">{B.weekTitle}</h3>
+      <ul className="ai-events">
+        {ABARSET_EVENTS.map((e) => (
+          <li key={`${e.date}-${e.name}`} className={e.free ? '' : 'ai-paid'}>
+            <span className="ai-ev-day">{dayLabel(e.date)}</span>
+            <b dir="ltr">{e.name}</b>
+            <span className="muted" dir="ltr">{e.time}</span>
+            <span className={`ai-ev-tag ${e.free ? 'free' : 'paid'}`}>{e.free ? B.free : B.paid}</span>
+          </li>
+        ))}
+      </ul>
+      <div className="ai-links">
+        <a className="btn btn-small" href={ABARSET.agenda} target="_blank" rel="noreferrer">{B.agenda} ↗</a>
+        <a className="btn btn-small" href={ABARSET.gallery} target="_blank" rel="noreferrer">{B.gallery} ↗</a>
+      </div>
+      <p className="muted small">{B.checked(ABARSET_CHECKED)}</p>
+    </details>
+  );
+}
 
 function Runs({ runs }) {
   return (
@@ -54,6 +86,8 @@ export default function AndorraInfoCard({ id }) {
           ))}
         </ol>
       </details>
+
+      <Abarset />
 
       <details className="ai-more">
         <summary>{A.practicalTitle}</summary>
