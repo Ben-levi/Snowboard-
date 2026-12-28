@@ -91,7 +91,7 @@ export default function HomeView({ tripCode, trip, me, members, groups, teams, m
         <FlightsCard id="flights" tripCode={tripCode} trip={trip} me={me} members={members} />
         <NotesCard id="notes" tripCode={tripCode} messages={messages} me={me} members={members} isAdmin={isAdmin} onToast={onToast} />
       </div>
-      <AndorraInfoCard id="andorra" />
+      <AndorraInfoCard id="andorra" trip={trip} tripCode={tripCode} isAdmin={isAdmin} onToast={onToast} />
     </div>
   );
 }
