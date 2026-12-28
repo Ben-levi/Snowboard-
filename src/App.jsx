@@ -6,6 +6,7 @@ import { useTrip } from './hooks/useTrip.js';
 import { DEMO_TRIP, store } from './lib/store/index.js';
 import { checkPassword, hashPassword, MIN_PASSWORD } from './lib/admin.js';
 import { canOpenPage, isPageOpen } from './lib/pages.js';
+import { PERSONAL_TABS } from './lib/liveTrip.js';
 import { celebrate } from './lib/celebrate.js';
 import { isFullyGeared } from './lib/stats.js';
 import AdminPanel from './components/AdminPanel.jsx';
@@ -148,6 +149,15 @@ function AdminDialog({ tripCode, trip, onUnlock, onClose }) {
   );
 }
 
+// The live site has no person menu: just the admin's way in and out.
+function AdminButton({ isAdmin, onAdmin, onAdminLogout }) {
+  return (
+    <button className="me-btn admin-btn" onClick={isAdmin ? onAdminLogout : onAdmin}>
+      {isAdmin ? t.menu.adminLogout : t.menu.adminLogin}
+    </button>
+  );
+}
+
 function MeMenu({ tripCode, me, isAdmin, onAdmin, onAdminLogout, onSwitch, onLeave, onToast }) {
   const [open, setOpen] = useState(false);
   const inviteLink = `${window.location.origin}${window.location.pathname}?trip=${tripCode}`;
@@ -263,13 +273,15 @@ export default function App() {
         <button className="btn" onClick={leaveTrip}>{t.back}</button>
       </div>
     );
-  } else if (!me) {
+  } else if (!me && demo) {
     body = <PickMember tripCode={tripCode} members={members} onPick={chooseMe} onLeave={leaveTrip} />;
   } else {
     const onRequest = (itemId, ownerId) => setDraft({ itemId, ownerId });
     // Borrowing is optional: its tab only appears once someone has asked or been asked.
-    const usesRequests = requests.some((r) => r.fromId === me.id || r.toId === me.id);
-    const tabs = TABS.filter((x) => (!x.adminOnly || isAdmin) && (!x.whenUsed || usesRequests || tab === x.id));
+    const usesRequests = Boolean(me) && requests.some((r) => r.fromId === me.id || r.toId === me.id);
+    const tabs = TABS.filter(
+      (x) => (!x.adminOnly || isAdmin) && (!x.whenUsed || usesRequests || tab === x.id) && (me || !PERSONAL_TABS.includes(x.id)),
+    );
     // Locked for the crew: the tab stays, with a lock, and opens a "not yet" card. The admin gets in.
     const locked = (id) => !canOpenPage(trip, id, isAdmin);
     const lockedForCrew = (id) => !isPageOpen(trip, id);
@@ -333,7 +345,7 @@ export default function App() {
             {tab === 'info' && (
               <InfoView pages={pages} teams={teams} members={members} me={me} isAdmin={isAdmin} onGoAdmin={() => setTab('admin')} />
             )}
-            {tab === 'mine' && !locked('mine') && (
+            {tab === 'mine' && me && !locked('mine') && (
               <div className="mine-tab">
                 <MyListsView tripCode={tripCode} trip={trip} me={me} onShow3d={() => setShow3d(true)} />
                 {show3d ? (
@@ -345,10 +357,10 @@ export default function App() {
                 )}
               </div>
             )}
-            {tab === 'crew' && !locked('crew') && (
+            {tab === 'crew' && me && !locked('crew') && (
               <CrewView tripCode={tripCode} members={members} me={me} requests={requests} onRequest={onRequest} />
             )}
-            {tab === 'requests' && !locked('requests') && <RequestsInbox tripCode={tripCode} me={me} members={members} requests={requests} />}
+            {tab === 'requests' && me && !locked('requests') && <RequestsInbox tripCode={tripCode} me={me} members={members} requests={requests} />}
             {tab === 'admin' && isAdmin && (
               <AdminPanel
                 tripCode={tripCode}
@@ -400,6 +412,9 @@ export default function App() {
             {t.brand}
             {tripCode && me && <span className="trip-chip">{tripCode}</span>}
           </div>
+          {!me && trip && !demo && (
+            <AdminButton isAdmin={isAdmin} onAdmin={() => setAdminDialog(true)} onAdminLogout={logoutAdmin} />
+          )}
           {me && trip && (
             <MeMenu
               tripCode={tripCode}

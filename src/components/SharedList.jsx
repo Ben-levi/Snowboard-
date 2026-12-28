@@ -4,9 +4,8 @@ import { filterItems, groupItems, groupProgress, listProgress, makeItem, MAX_LAB
 import { store } from '../lib/store/index.js';
 
 const L = t.trip.list;
-const FILTERS = ['all', 'open', 'mine'];
 
-function ItemEditor({ item, members, onSave, onRemove, onCancel }) {
+function ItemEditor({ item, members, personal, onSave, onRemove, onCancel }) {
   const [label, setLabel] = useState(item.label);
   const [note, setNote] = useState(item.note);
   const [by, setBy] = useState(item.by ?? '');
@@ -27,7 +26,7 @@ function ItemEditor({ item, members, onSave, onRemove, onCancel }) {
         <span>{L.note}</span>
         <input value={note} maxLength={MAX_NOTE} placeholder={L.notePlaceholder} onChange={(e) => setNote(e.target.value)} />
       </label>
-      <label className="field">
+      {personal && <label className="field">
         <span>{L.who}</span>
         <select value={by} onChange={(e) => setBy(e.target.value)}>
           <option value="">{L.nobody}</option>
@@ -35,7 +34,7 @@ function ItemEditor({ item, members, onSave, onRemove, onCancel }) {
             <option key={m.id} value={m.id}>{m.name}</option>
           ))}
         </select>
-      </label>
+      </label>}
       <div className="form-actions">
         <button type="button" className="btn btn-danger" onClick={onRemove}>{L.remove}</button>
         <button type="button" className="btn" onClick={onCancel}>{t.cancel}</button>
@@ -45,10 +44,23 @@ function ItemEditor({ item, members, onSave, onRemove, onCancel }) {
   );
 }
 
-function ItemRow({ item, me, members, onChange, onRemove }) {
+function ItemRow({ item, me, members, canEdit, onChange, onRemove }) {
   const [editing, setEditing] = useState(false);
-  const mine = item.by === me.id;
+  const mine = Boolean(me) && item.by === me.id;
   const owner = members.find((m) => m.id === item.by);
+
+  // Read only (the live site, for everyone but the admin): the item and its note.
+  if (!canEdit) {
+    return (
+      <li className={`item-row read-only${item.done ? ' done' : ''}`}>
+        <span className="item-check" aria-hidden>{item.done ? '✓' : '•'}</span>
+        <span className="item-main">
+          <span className="item-label">{item.label}</span>
+          {item.note && <span className="item-note">{item.note}</span>}
+        </span>
+      </li>
+    );
+  }
 
   if (editing) {
     return (
@@ -56,6 +68,7 @@ function ItemRow({ item, me, members, onChange, onRemove }) {
         <ItemEditor
           item={item}
           members={members}
+          personal={Boolean(me)}
           onCancel={() => setEditing(false)}
           onRemove={onRemove}
           onSave={(patch) => {
@@ -76,7 +89,7 @@ function ItemRow({ item, me, members, onChange, onRemove }) {
         <span className="item-label">{item.label}</span>
         {item.note && <span className="item-note">{item.note}</span>}
       </button>
-      {item.by ? (
+      {!me ? null : item.by ? (
         <button
           type="button"
           className={`who-chip${mine ? ' mine' : ''}`}
@@ -112,7 +125,7 @@ function AddItem({ onAdd }) {
   );
 }
 
-function GroupHeader({ group, progress, onRename, onDelete }) {
+function GroupHeader({ group, progress, canEdit, onRename, onDelete }) {
   const [editing, setEditing] = useState(false);
   const [name, setName] = useState(group.name);
   if (editing) {
@@ -139,14 +152,14 @@ function GroupHeader({ group, progress, onRename, onDelete }) {
         {group.name}
       </h3>
       <span className="muted small" dir="ltr">{progress.done}/{progress.total}</span>
-      <button className="btn btn-small btn-quiet" onClick={() => setEditing(true)} aria-label={L.editGroup}>{L.edit}</button>
+      {canEdit && <button className="btn btn-small btn-quiet" onClick={() => setEditing(true)} aria-label={L.editGroup}>{L.edit}</button>}
     </div>
   );
 }
 
-function Group({ tripCode, group, filter, me, members }) {
+function Group({ tripCode, group, filter, me, members, canEdit }) {
   const all = groupItems(group);
-  const items = filterItems(all, filter, me.id);
+  const items = filterItems(all, filter, me?.id);
   // Open items first, done ones sink to the bottom.
   const sorted = [...items.filter((i) => !i.done), ...items.filter((i) => i.done)];
   const write = (id, item) => store.setGroupItem(tripCode, group.id, id, item);
@@ -158,6 +171,7 @@ function Group({ tripCode, group, filter, me, members }) {
       <GroupHeader
         group={group}
         progress={groupProgress(group)}
+        canEdit={canEdit}
         onRename={(name) => store.updateGroup(tripCode, group.id, { name })}
         onDelete={() => window.confirm(L.confirmDeleteGroup(group.name)) && store.deleteGroup(tripCode, group.id)}
       />
@@ -169,12 +183,13 @@ function Group({ tripCode, group, filter, me, members }) {
             item={item}
             me={me}
             members={members}
+            canEdit={canEdit}
             onChange={(patch) => write(item.id, updatedItem(item, patch))}
             onRemove={() => write(item.id, null)}
           />
         ))}
       </ul>
-      {filter !== 'mine' && <AddItem onAdd={(text) => write(newId(), makeItem(text))} />}
+      {canEdit && filter !== 'mine' && <AddItem onAdd={(text) => write(newId(), makeItem(text))} />}
     </section>
   );
 }
@@ -203,12 +218,14 @@ function NewGroup({ onCreate }) {
   );
 }
 
-// The crew's shared list: groups of items anyone can add to, tick off, take on, or annotate.
-export default function SharedList({ tripCode, groups, me, members, id }) {
+// The crew's shared list, in groups (clothes, ski gear, apartment...). In demo mode anyone can add to it,
+// tick off, take on or annotate items; on the live site only the admin edits it and everyone reads it.
+export default function SharedList({ tripCode, groups, me, members, canEdit, id }) {
   const [filter, setFilter] = useState('all');
+  const FILTERS = me ? ['all', 'open', 'mine'] : ['all', 'open'];
   const progress = listProgress(groups);
   const addGroup = (name) => store.addGroup(tripCode, { name, emoji: '' });
-  const shown = groups.filter((g) => filter === 'all' || filterItems(groupItems(g), filter, me.id).length);
+  const shown = groups.filter((g) => filter === 'all' || filterItems(groupItems(g), filter, me?.id).length);
 
   return (
     <section className="card shared-list" id={id}>
@@ -230,7 +247,8 @@ export default function SharedList({ tripCode, groups, me, members, id }) {
           ))}
         </div>
       )}
-      {!groups.length && (
+      {!canEdit && <p className="muted small">{L.readOnly}</p>}
+      {!groups.length && canEdit && (
         <div className="list-empty">
           <p className="muted">{L.empty}</p>
           <div className="chips">
@@ -242,9 +260,9 @@ export default function SharedList({ tripCode, groups, me, members, id }) {
       )}
       {groups.length > 0 && !shown.length && <p className="muted small">{L.nothingHere}</p>}
       {shown.map((g) => (
-        <Group key={g.id} tripCode={tripCode} group={g} filter={filter} me={me} members={members} />
+        <Group key={g.id} tripCode={tripCode} group={g} filter={filter} me={me} members={members} canEdit={canEdit} />
       ))}
-      {filter === 'all' && <NewGroup onCreate={addGroup} />}
+      {canEdit && filter === 'all' && <NewGroup onCreate={addGroup} />}
     </section>
   );
 }
