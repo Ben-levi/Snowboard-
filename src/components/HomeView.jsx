@@ -1,4 +1,5 @@
 import { t } from '../i18n/he.js';
+import AndorraInfoCard from './AndorraInfoCard.jsx';
 import { flightsOf, nextFlight } from '../lib/flights.js';
 import { myOpenTasks } from '../lib/groups.js';
 import { formatRange } from '../lib/tripInfo.js';
@@ -14,7 +15,7 @@ import WeatherCard from './WeatherCard.jsx';
 import WebcamsCard from './WebcamsCard.jsx';
 
 const T = t.trip;
-const JUMPS = ['list', 'map', 'town', 'flights', 'weather', 'webcams', 'notes', 'people'];
+const JUMPS = ['list', 'map', 'town', 'flights', 'weather', 'webcams', 'notes', 'people', 'andorra'];
 
 const jumpTo = (id) => document.getElementById(id)?.scrollIntoView({ behavior: 'smooth', block: 'start' });
 
@@ -90,6 +91,7 @@ export default function HomeView({ tripCode, trip, me, members, groups, teams, m
         <FlightsCard id="flights" tripCode={tripCode} trip={trip} me={me} members={members} />
         <NotesCard id="notes" tripCode={tripCode} messages={messages} me={me} members={members} isAdmin={isAdmin} onToast={onToast} />
       </div>
+      <AndorraInfoCard id="andorra" />
     </div>
   );
 }
