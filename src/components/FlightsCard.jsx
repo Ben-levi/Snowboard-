@@ -13,7 +13,7 @@ export function statusText(flight, now) {
   return s.phase === 'later' ? f.status.later(s.days) : f.status[s.phase];
 }
 
-function FlightForm({ initial, onSave, onCancel, onDelete }) {
+function FlightForm({ initial, onSave, onCancel, onDelete, personal = true }) {
   const [draft, setDraft] = useState({ number: '', date: '', time: '', arrive: '', from: '', to: '', ...initial });
   const [onIt, setOnIt] = useState(true);
   const [tried, setTried] = useState(false);
@@ -59,7 +59,7 @@ function FlightForm({ initial, onSave, onCancel, onDelete }) {
       </div>
       {tried && !number && <p className="error">{f.badNumber}</p>}
       <div className="form-actions">
-        {!initial && (
+        {!initial && personal && (
           <label className="toggle">
             <input type="checkbox" checked={onIt} onChange={(e) => setOnIt(e.target.checked)} /> <span>{f.imOnIt}</span>
           </label>
@@ -76,7 +76,8 @@ function Flight({ flight, me, members, onChange, onDelete }) {
   const [editing, setEditing] = useState(false);
   const status = flightStatus(flight);
   const people = members.filter((m) => flight.who?.includes(m.id));
-  const onIt = flight.who?.includes(me.id);
+  // Without a person (the live site) flights are shared info only: no "who's on it".
+  const onIt = Boolean(me) && flight.who?.includes(me.id);
   const date = flight.date ? dayFmt.format(new Date(`${flight.date}T12:00:00`)) : '';
   const times = [flight.time, flight.arrive].filter(Boolean).join(' → ');
 
@@ -109,7 +110,7 @@ function Flight({ flight, me, members, onChange, onDelete }) {
         {date}
         {times && <> · <span dir="ltr">{times}</span></>}
       </div>
-      <div className="flight-people">
+      {me && <div className="flight-people">
         {people.length ? (
           people.map((m) => (
             <span key={m.id} className="person-chip">
@@ -119,11 +120,13 @@ function Flight({ flight, me, members, onChange, onDelete }) {
         ) : (
           <span className="muted small">{f.nobody}</span>
         )}
-      </div>
+      </div>}
       <div className="flight-actions">
-        <button className={`btn btn-small${onIt ? '' : ' btn-primary'}`} onClick={() => onChange(toggleWho(flight, me.id))}>
-          {onIt ? f.leave : f.join}
-        </button>
+        {me && (
+          <button className={`btn btn-small${onIt ? '' : ' btn-primary'}`} onClick={() => onChange(toggleWho(flight, me.id))}>
+            {onIt ? f.leave : f.join}
+          </button>
+        )}
         <a className="btn btn-small" href={trackUrl(flight.number)} target="_blank" rel="noreferrer">{f.track}</a>
         <button className="btn btn-small btn-quiet" onClick={() => setEditing(true)}>{t.edit}</button>
       </div>
@@ -151,9 +154,10 @@ export default function FlightsCard({ tripCode, trip, me, members, id }) {
       </div>
       {adding && (
         <FlightForm
+          personal={Boolean(me)}
           onCancel={() => setAdding(false)}
           onSave={(draft, onIt) => {
-            save([...flights, { id: newId(), ...draft, who: onIt ? [me.id] : [] }]);
+            save([...flights, { id: newId(), ...draft, who: onIt && me ? [me.id] : [] }]);
             setAdding(false);
           }}
         />

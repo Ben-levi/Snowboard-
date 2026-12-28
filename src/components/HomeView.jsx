@@ -21,9 +21,9 @@ const jumpTo = (id) => document.getElementById(id)?.scrollIntoView({ behavior: '
 function TripHeader({ trip, me, groups, isAdmin, onGoAdmin }) {
   const info = trip.info ?? {};
   // My own next flight if I marked one, else the crew's next flight.
-  const myFlight = nextFlight(flightsOf(info.flights, me.id));
+  const myFlight = me ? nextFlight(flightsOf(info.flights, me.id)) : null;
   const flight = myFlight ?? nextFlight(info.flights);
-  const onMe = myOpenTasks(groups, me.id).length;
+  const onMe = me ? myOpenTasks(groups, me.id).length : 0;
   const rows = [
     { id: 'lodging', label: t.fields.lodging, value: info.lodging },
     { id: 'meetingPoint', label: t.fields.meetingPoint, value: info.meetingPoint },
@@ -62,7 +62,7 @@ function TripHeader({ trip, me, groups, isAdmin, onGoAdmin }) {
         )
       )}
       <nav className="jump-row" aria-label={T.list.title}>
-        {JUMPS.map((id) => (
+        {JUMPS.filter((id) => me || id !== 'people').map((id) => (
           <a key={id} href={`#${id}`} onClick={(e) => { e.preventDefault(); jumpTo(id); }}>{T.jump[id]}</a>
         ))}
       </nav>
@@ -76,11 +76,11 @@ export default function HomeView({ tripCode, trip, me, members, groups, teams, m
     <div className="trip-home">
       <TripHeader trip={trip} me={me} groups={groups} isAdmin={isAdmin} onGoAdmin={onGoAdmin} />
       <div className="col col-main">
-        <OnMeCard id="onme" tripCode={tripCode} trip={trip} me={me} members={members} groups={groups} teams={teams} onJumpTo={jumpTo} />
-        <SharedList id="list" tripCode={tripCode} groups={groups} me={me} members={members} />
+        {me && <OnMeCard id="onme" tripCode={tripCode} trip={trip} me={me} members={members} groups={groups} teams={teams} onJumpTo={jumpTo} />}
+        <SharedList id="list" tripCode={tripCode} groups={groups} me={me} members={members} canEdit={Boolean(me) || isAdmin} />
         <SkiMap id="map" />
         <TownMapCard id="town" trip={trip} />
-        <PeopleCard id="people" tripCode={tripCode} trip={trip} members={members} me={me} isAdmin={isAdmin} onToast={onToast} />
+        {me && <PeopleCard id="people" tripCode={tripCode} trip={trip} members={members} me={me} isAdmin={isAdmin} onToast={onToast} />}
       </div>
       <div className="col col-side">
         <WeatherCard id="weather" weather={weather} />
