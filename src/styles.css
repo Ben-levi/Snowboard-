@@ -1021,3 +1021,15 @@ a.btn { text-decoration: none; display: inline-flex; align-items: center; }
 .ai-phones a { font-weight: 700; }
 .ai-links { display: flex; flex-wrap: wrap; gap: 6px; margin: 12px 0 8px; }
 .ai-links .btn { text-decoration: none; }
+.ai-sub { font-size: 1rem; margin: 10px 0 4px; }
+.ai-events { list-style: none; margin: 4px 0 6px; padding: 0; display: grid; gap: 4px; }
+.ai-events li { display: grid; grid-template-columns: 82px 1fr auto auto; align-items: center; gap: 8px; padding: 6px 10px; border-radius: 10px; background: var(--surface); border: 1px solid var(--line); font-size: 0.9rem; }
+.ai-events li.ai-paid { border-color: var(--brand); }
+.ai-ev-day { font-weight: 700; }
+.ai-ev-tag { font-size: 0.75rem; border-radius: 99px; padding: 1px 8px; white-space: nowrap; }
+.ai-ev-tag.free { background: #e3f4e8; color: #1f6b37; }
+.ai-ev-tag.paid { background: #fde8e8; color: #9b2424; }
+@media (max-width: 480px) {
+  .ai-events li { grid-template-columns: 70px 1fr auto; }
+  .ai-events li .muted { grid-column: 2; grid-row: 2; }
+}
