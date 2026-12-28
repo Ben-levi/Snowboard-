@@ -626,7 +626,7 @@ input, select, textarea { font: inherit; color: inherit; }
 .jump-row { display: flex; gap: 4px 16px; flex-wrap: wrap; margin-top: 12px; padding-top: 10px; border-top: 1px solid var(--line); }
 .jump-row a { color: var(--brand-ink); text-decoration: none; font-weight: 600; font-size: 0.9rem; }
 .jump-row a:hover { text-decoration: underline; }
-[id='list'], [id='flights'], [id='weather'], [id='webcams'], [id='notes'], [id='people'] { scroll-margin-top: 76px; }
+[id='onme'], [id='list'], [id='map'], [id='town'], [id='flights'], [id='weather'], [id='webcams'], [id='notes'], [id='people'], .gear-3d-anchor { scroll-margin-top: 76px; }
 
 /* Webcams: feratel's live player */
 .webcams-card .filter-row { flex-wrap: wrap; }
@@ -957,11 +957,29 @@ a.btn { text-decoration: none; display: inline-flex; align-items: center; }
 .snow-forecast { margin-top: 14px; padding-top: 12px; border-top: 1px solid var(--line); }
 .snow-forecast .card-head { margin-bottom: 2px; }
 .snow-forecast p { margin: 0 0 8px; }
-.snow-forecast-frame { border-radius: 12px; overflow: auto hidden; background: var(--surface); border: 1px solid var(--line); }
-.snow-forecast-frame iframe { width: 469px; max-width: none; height: 330px; border: 0; display: block; margin: 0 auto; }
+.snow-forecast-frame { position: relative; height: 330px; border-radius: 12px; overflow: hidden; background: var(--surface); border: 1px solid var(--line); }
+/* Scaled to the box's width by WeatherCard.jsx; centred from the left so RTL doesn't push it off the box. */
+.snow-forecast-frame iframe {
+  position: absolute; top: 0; left: 50%; width: 469px; max-width: none; height: 330px; border: 0; display: block;
+  transform: translateX(-50%); transform-origin: top center;
+}
 .site-name { white-space: nowrap; }
 .snow-forecast .card-head .btn, .town-card .card-head .btn { white-space: nowrap; flex: none; }
 
+/* ---------- Narrow phones ---------- */
+/* iPhone zooms into any field with text under 16px and stays zoomed, so fields keep 16px on phones. */
+@media (max-width: 900px) {
+  .note-input, .remind-crew { font-size: 16px; }
+}
+/* Six or seven tabs have to fit a 360px phone without the last one being cut off. */
+@media (max-width: 400px) {
+  .tabs { gap: 0; padding: 3px; }
+  .tabs button, .tabs a { font-size: 0.8rem; padding: 9px 1px; }
+  .tab-lock { margin-inline-end: 1px; }
+}
+/* Keep a trip code or an arrow from breaking onto a line of its own. */
+.menu button { white-space: nowrap; }
+.map-credit a { white-space: nowrap; }
 /* One-link live site: admin button, signed notes, read-only shared list. */
 .admin-btn { padding-inline: 12px; }
 .note-form .note-name { width: 100%; font: inherit; padding: 8px 10px; border: 1px solid var(--line); border-radius: 10px; }

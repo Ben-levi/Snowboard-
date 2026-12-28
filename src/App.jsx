@@ -160,9 +160,22 @@ function AdminButton({ isAdmin, onAdmin, onAdminLogout }) {
 
 function MeMenu({ tripCode, me, isAdmin, onAdmin, onAdminLogout, onSwitch, onLeave, onToast }) {
   const [open, setOpen] = useState(false);
+  const box = useRef(null);
   const inviteLink = `${window.location.origin}${window.location.pathname}?trip=${tripCode}`;
+  // On a phone the menu covers the banner, so a tap anywhere outside it, or Escape, closes it.
+  useEffect(() => {
+    if (!open) return undefined;
+    const onDown = (e) => { if (!box.current?.contains(e.target)) setOpen(false); };
+    const onKey = (e) => { if (e.key === 'Escape') setOpen(false); };
+    document.addEventListener('pointerdown', onDown);
+    document.addEventListener('keydown', onKey);
+    return () => {
+      document.removeEventListener('pointerdown', onDown);
+      document.removeEventListener('keydown', onKey);
+    };
+  }, [open]);
   return (
-    <div className="me-menu">
+    <div className="me-menu" ref={box}>
       <button className="me-btn" onClick={() => setOpen((o) => !o)} aria-expanded={open}>
         <Avatar member={me} size={30} />
         <span className="me-name">{me.name}</span>
@@ -203,6 +216,15 @@ export default function App() {
   } = useTrip();
   const [tab, setTab] = useState('home');
   const [show3d, setShow3d] = useState(false);
+  // Opening the 3D view adds it under a long list, so scroll to it; on a phone it is otherwise off screen.
+  const gear3d = useRef(null);
+  const [focus3d, setFocus3d] = useState(0);
+  const open3d = () => { setShow3d(true); setFocus3d((n) => n + 1); };
+  useEffect(() => {
+    if (!focus3d) return undefined;
+    const id = requestAnimationFrame(() => gear3d.current?.scrollIntoView({ behavior: 'smooth', block: 'start' }));
+    return () => cancelAnimationFrame(id);
+  }, [focus3d]);
   const [draft, setDraft] = useState(null);
   const [adminDialog, setAdminDialog] = useState(false);
   const [toast, setToast] = useState(null);
@@ -347,13 +369,15 @@ export default function App() {
             )}
             {tab === 'mine' && me && !locked('mine') && (
               <div className="mine-tab">
-                <MyListsView tripCode={tripCode} trip={trip} me={me} onShow3d={() => setShow3d(true)} />
+                <MyListsView tripCode={tripCode} trip={trip} me={me} onShow3d={open3d} />
                 {show3d ? (
-                  <GearView tripCode={tripCode} member={me} me={me} members={members} requests={requests} editable>
-                    <ShoppingList me={me} members={members} requests={requests} onRequest={onRequest} />
-                  </GearView>
+                  <div ref={gear3d} className="gear-3d-anchor">
+                    <GearView tripCode={tripCode} member={me} me={me} members={members} requests={requests} editable>
+                      <ShoppingList me={me} members={members} requests={requests} onRequest={onRequest} />
+                    </GearView>
+                  </div>
                 ) : (
-                  <button className="btn show-3d" onClick={() => setShow3d(true)}>{t.list.all3d}</button>
+                  <button className="btn show-3d" onClick={open3d}>{t.list.all3d}</button>
                 )}
               </div>
             )}
