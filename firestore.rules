@@ -76,7 +76,9 @@ service cloud.firestore {
     match /trips/{code} {
       allow get: if signedIn();
       allow list, delete: if false;
-      allow create, update: if signedIn()
+      // The site holds one trip: new trips can't be created from the app (make one in the console if ever needed).
+      allow create: if false;
+      allow update: if signedIn()
         && code.matches('^[A-Z0-9-]{3,24}$')
         && validTrip(request.resource.data);
 

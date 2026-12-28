@@ -37,7 +37,7 @@ The background pages are **locked for the crew** until the admin opens them (Adm
   - **Which pages are open:** lock or open each background page.
   - **Also:** trip details, banner, messages, people (instructor, lessons) and the password.
 
-Join with a **trip code** (for example `ALPS26`). A new code asks for a trip name and an **admin password**, and the creator is logged in as admin. Others unlock admin mode from the profile menu. Share the invite link (`?trip=ALPS26`) from the profile menu.
+Join with a **trip code**. The live site holds one trip: `firestore.rules` blocks creating trips, so a code with no trip behind it shows "no trip with this code" (in demo mode a new code still asks for a trip name and an **admin password**, and the creator is logged in as admin). Others unlock admin mode from the profile menu. Share the invite link (`?trip=ALPS26`) from the profile menu.
 
 **About the admin password:** only a SHA-256 hash of `CODE:password` is stored on the trip, and it is checked in the browser. That keeps friends out of the admin panel by accident, but it is not real security: anyone with the trip code can still write to the trip through Firestore. Trips created before passwords existed let the first person who opens the admin dialog set one.
 
