@@ -83,7 +83,7 @@ export default function InfoView({ pages, teams, members, me, isAdmin, onGoAdmin
           </div>
         </nav>
       )}
-      <TeamsCard teams={teams} members={members} me={me} />
+      {me && <TeamsCard teams={teams} members={members} me={me} />}
       {sorted.map((p) => (
         <article key={p.id} className="card info-page" id={`page-${p.id}`}>
           <h2>

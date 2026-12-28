@@ -979,3 +979,8 @@ a.btn { text-decoration: none; display: inline-flex; align-items: center; }
 /* Keep a trip code or an arrow from breaking onto a line of its own. */
 .menu button { white-space: nowrap; }
 .map-credit a { white-space: nowrap; }
+/* One-link live site: admin button, signed notes, read-only shared list. */
+.admin-btn { padding-inline: 12px; }
+.note-form .note-name { width: 100%; font: inherit; padding: 8px 10px; border: 1px solid var(--line); border-radius: 10px; }
+.item-row.read-only .item-check { cursor: default; color: var(--muted, #7a8aa0); font-weight: 700; }
+.item-row.read-only .item-main { cursor: default; }

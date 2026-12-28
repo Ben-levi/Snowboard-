@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useState } from 'react';
 import { isValidTripCode, normalizeTripCode, store } from '../lib/store/index.js';
 import { isAdminSession } from '../lib/admin.js';
+import { LIVE_TRIP } from '../lib/liveTrip.js';
 
 const LAST_TRIP_KEY = 'snowcrew:lastTrip';
 const meKey = (code) => `snowcrew:me:${code}`;
@@ -25,6 +26,7 @@ function write(key, value) {
 
 // An invite link (?trip=CODE) wins over the last trip this browser used.
 function initialTrip() {
+  if (store.mode !== 'demo') return LIVE_TRIP;
   const fromUrl = normalizeTripCode(new URLSearchParams(window.location.search).get('trip') ?? '');
   if (isValidTripCode(fromUrl)) {
     write(LAST_TRIP_KEY, fromUrl);
@@ -115,7 +117,8 @@ export function useTrip() {
     [tripCode],
   );
 
-  const me = members?.find((m) => m.id === meId) ?? null;
+  // The live site has no per-person identity: everyone sees the same shared trip.
+  const me = store.mode === 'demo' ? members?.find((m) => m.id === meId) ?? null : null;
   const isAdmin = isAdminSession(trip, adminToken);
 
   return {

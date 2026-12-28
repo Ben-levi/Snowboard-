@@ -16,6 +16,7 @@ import Section, { saveError } from './AdminSection.jsx';
 import RemindersSection from './AdminReminders.jsx';
 import TeamsSection from './AdminTeams.jsx';
 import InfoPagesSection from './AdminInfoPages.jsx';
+import { PERSONAL_TABS } from '../lib/liveTrip.js';
 
 function TripSection({ tripCode, trip, onToast }) {
   const fields = [{ id: 'name', type: 'text', label: t.admin.tripName }, ...TRIP_FIELDS];
@@ -80,12 +81,12 @@ function ChecklistSection({ tripCode, trip, members, onToast }) {
 }
 
 // Which background tabs the crew can open.
-function PagesSection({ tripCode, trip, onToast }) {
+function PagesSection({ tripCode, trip, live, onToast }) {
   return (
     <Section title={t.admin.pages}>
       <p className="muted small">{t.admin.pagesHint}</p>
       <div className="page-locks">
-        {LOCKABLE_PAGES.map((id) => (
+        {LOCKABLE_PAGES.filter((id) => !live || !PERSONAL_TABS.includes(id)).map((id) => (
           <label key={id} className="toggle">
             <input
               type="checkbox"
@@ -367,21 +368,23 @@ function PasswordSection({ tripCode, onChanged, onToast }) {
 }
 
 export default function AdminPanel({ tripCode, trip, members, groups, messages, banner, teams, pages, me, setAdmin, onLogout, onToast }) {
+  // The live site has no per-person pages, so the sections about people stay out.
+  const live = store.mode !== 'demo';
   return (
     <div className="admin">
       <div className="admin-top">
         <h1>{t.admin.title}</h1>
         <button className="btn btn-small" onClick={onLogout}>{t.admin.logout}</button>
       </div>
-      <RemindersSection tripCode={tripCode} trip={trip} members={members} groups={groups} teams={teams} onToast={onToast} />
-      <ChecklistSection tripCode={tripCode} trip={trip} members={members} onToast={onToast} />
-      <TeamsSection tripCode={tripCode} teams={teams} members={members} onToast={onToast} />
+      {!live && <RemindersSection tripCode={tripCode} trip={trip} members={members} groups={groups} teams={teams} onToast={onToast} />}
+      {!live && <ChecklistSection tripCode={tripCode} trip={trip} members={members} onToast={onToast} />}
+      {!live && <TeamsSection tripCode={tripCode} teams={teams} members={members} onToast={onToast} />}
       <InfoPagesSection tripCode={tripCode} pages={pages} onToast={onToast} />
       <TripSection tripCode={tripCode} trip={trip} onToast={onToast} />
       <BannerSection tripCode={tripCode} trip={trip} banner={banner} onToast={onToast} />
       <MessagesSection tripCode={tripCode} messages={messages} />
-      <PagesSection tripCode={tripCode} trip={trip} onToast={onToast} />
-      <PeopleSection tripCode={tripCode} members={members} me={me} onToast={onToast} />
+      <PagesSection tripCode={tripCode} trip={trip} live={live} onToast={onToast} />
+      {!live && <PeopleSection tripCode={tripCode} members={members} me={me} onToast={onToast} />}
       <PasswordSection tripCode={tripCode} onChanged={setAdmin} onToast={onToast} />
     </div>
   );

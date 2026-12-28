@@ -1,12 +1,17 @@
 rules_version = '2';
 
-// Anyone with the trip code can read/edit that trip (the code is the shared secret).
-// Clients sign in anonymously, and trip codes can't be listed, so strangers can't find trips.
+// The site holds one trip, open to anyone with the site's link (clients sign in anonymously).
+// Other trip codes are refused, and new trips can't be created.
 // The admin password is checked in the app (only its hash is stored); these rules only validate shapes.
 service cloud.firestore {
   match /databases/{database}/documents {
     function signedIn() {
       return request.auth != null;
+    }
+
+    // The live site holds one trip (src/lib/liveTrip.js): every other trip code is refused.
+    function inTrip(code) {
+      return signedIn() && code == 'ALPS26';
     }
 
     function shortString(v, max) {
@@ -74,58 +79,58 @@ service cloud.firestore {
     }
 
     match /trips/{code} {
-      allow get: if signedIn();
+      allow get: if inTrip(code);
       allow list, delete: if false;
       // The site holds one trip: new trips can't be created from the app (make one in the console if ever needed).
       allow create: if false;
-      allow update: if signedIn()
+      allow update: if inTrip(code)
         && code.matches('^[A-Z0-9-]{3,24}$')
         && validTrip(request.resource.data);
 
       match /members/{memberId} {
-        allow read: if signedIn();
-        allow create, update: if signedIn() && validMember(request.resource.data);
-        allow delete: if signedIn();
+        allow read: if inTrip(code);
+        allow create, update: if inTrip(code) && validMember(request.resource.data);
+        allow delete: if inTrip(code);
       }
 
       match /groups/{groupId} {
-        allow read: if signedIn();
-        allow create, update: if signedIn() && validGroup(request.resource.data);
-        allow delete: if signedIn();
+        allow read: if inTrip(code);
+        allow create, update: if inTrip(code) && validGroup(request.resource.data);
+        allow delete: if inTrip(code);
       }
 
       match /messages/{messageId} {
-        allow read: if signedIn();
-        allow create, update: if signedIn() && validMessage(request.resource.data);
-        allow delete: if signedIn();
+        allow read: if inTrip(code);
+        allow create, update: if inTrip(code) && validMessage(request.resource.data);
+        allow delete: if inTrip(code);
       }
 
       match /banner/{slideId} {
-        allow read: if signedIn();
-        allow create, update: if signedIn() && validSlide(request.resource.data);
-        allow delete: if signedIn();
+        allow read: if inTrip(code);
+        allow create, update: if inTrip(code) && validSlide(request.resource.data);
+        allow delete: if inTrip(code);
       }
 
       match /teams/{teamId} {
-        allow read: if signedIn();
-        allow create, update: if signedIn() && validTeam(request.resource.data);
-        allow delete: if signedIn();
+        allow read: if inTrip(code);
+        allow create, update: if inTrip(code) && validTeam(request.resource.data);
+        allow delete: if inTrip(code);
       }
 
       match /pages/{pageId} {
-        allow read: if signedIn();
-        allow create, update: if signedIn() && validPage(request.resource.data);
-        allow delete: if signedIn();
+        allow read: if inTrip(code);
+        allow create, update: if inTrip(code) && validPage(request.resource.data);
+        allow delete: if inTrip(code);
       }
 
       match /requests/{requestId} {
-        allow read: if signedIn();
-        allow create: if signedIn()
+        allow read: if inTrip(code);
+        allow create: if inTrip(code)
           && request.resource.data.keys().hasOnly(['itemId', 'fromId', 'toId', 'message', 'status', 'createdAt', 'updatedAt'])
           && request.resource.data.status == 'pending'
           && request.resource.data.fromId != request.resource.data.toId
           && request.resource.data.message is string && request.resource.data.message.size() <= 200;
-        allow update: if signedIn()
+        allow update: if inTrip(code)
           && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status', 'updatedAt'])
           && request.resource.data.status in ['pending', 'accepted', 'declined', 'cancelled', 'returned'];
         allow delete: if false;
