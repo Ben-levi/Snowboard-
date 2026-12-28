@@ -1,4 +1,5 @@
 import { t } from '../i18n/he.js';
+import AbarsetPhotos from './AbarsetPhotos.jsx';
 import { ABARSET, ABARSET_CHECKED, ABARSET_EVENTS, CHECKED, LINKS, RESORTS, SECTORS, runCount, totalKm } from '../data/andorraSki.js';
 
 const A = t.trip.andorra;
@@ -8,11 +9,12 @@ const DAY = new Intl.DateTimeFormat('he-IL', { weekday: 'short', day: 'numeric',
 const dayLabel = (iso) => DAY.format(new Date(`${iso}T12:00:00Z`));
 
 // L'Abarset: what it is, its programme for our week, and links to its own agenda and photo gallery.
-function Abarset() {
+function Abarset({ trip, tripCode, isAdmin, onToast }) {
   return (
     <details className="ai-more ai-abarset" open>
       <summary>{B.title}</summary>
       <p className="small">{B.about}</p>
+      <AbarsetPhotos trip={trip} tripCode={tripCode} isAdmin={isAdmin} onToast={onToast} />
       <ul className="ai-list">
         {B.facts.map((line) => <li key={line}>{line}</li>)}
       </ul>
@@ -48,7 +50,7 @@ function Runs({ runs }) {
 
 // General reference on skiing in Andorra at the bottom of the trip page: the three resorts, Grandvalira's
 // sectors, the practical basics and the emergency numbers. Static, with the date it was checked.
-export default function AndorraInfoCard({ id }) {
+export default function AndorraInfoCard({ id, trip, tripCode, isAdmin, onToast }) {
   return (
     <section className="card andorra-info" id={id}>
       <h2>{A.title}</h2>
@@ -87,7 +89,7 @@ export default function AndorraInfoCard({ id }) {
         </ol>
       </details>
 
-      <Abarset />
+      <Abarset trip={trip} tripCode={tripCode} isAdmin={isAdmin} onToast={onToast} />
 
       <details className="ai-more">
         <summary>{A.practicalTitle}</summary>
