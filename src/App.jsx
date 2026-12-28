@@ -251,8 +251,18 @@ export default function App() {
     );
   } else if (trip === undefined || !members) {
     body = <div className="loading">{t.loading}</div>;
-  } else if (trip === null) {
+  } else if (trip === null && demo) {
     body = <CreateTrip tripCode={tripCode} onBack={leaveTrip} onCreated={setAdmin} />;
+  } else if (trip === null) {
+    // The live site holds one trip only: new trips can't be created (firestore.rules), so a code with no
+    // trip behind it is simply wrong.
+    body = (
+      <div className="card join-card">
+        <h2>{t.join.notFoundTitle}</h2>
+        <p className="muted">{t.join.notFound}</p>
+        <button className="btn" onClick={leaveTrip}>{t.back}</button>
+      </div>
+    );
   } else if (!me) {
     body = <PickMember tripCode={tripCode} members={members} onPick={chooseMe} onLeave={leaveTrip} />;
   } else {
