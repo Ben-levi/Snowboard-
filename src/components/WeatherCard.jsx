@@ -1,3 +1,4 @@
+import { useEffect, useRef, useState } from 'react';
 import { t } from '../i18n/he.js';
 import { SNOW_FORECAST } from '../lib/maps.js';
 import { PAS_DE_LA_CASA, TOWN_LOW_POINT } from '../lib/weather.js';
@@ -8,7 +9,22 @@ const clock = (ms) => new Intl.DateTimeFormat('he-IL', { hour: '2-digit', minute
 
 // snow-forecast.com's own widget for Pas de la Casa at mid-mountain, under the Open-Meteo forecast,
 // with a link to its full 6-day page (also the way in if the widget doesn't load).
+// The widget is a fixed 469 x 330 page, so on a narrow phone it is scaled down to the box instead of cut off.
+const WIDGET_W = 469;
+const WIDGET_H = 330;
+
 function SnowForecast() {
+  const frame = useRef(null);
+  const [scale, setScale] = useState(1);
+  useEffect(() => {
+    const el = frame.current;
+    if (!el || typeof ResizeObserver === 'undefined') return undefined;
+    const fit = () => setScale(Math.min(1, el.clientWidth / WIDGET_W) || 1);
+    fit();
+    const ro = new ResizeObserver(fit);
+    ro.observe(el);
+    return () => ro.disconnect();
+  }, []);
   return (
     <div className="snow-forecast">
       <div className="card-head">
@@ -18,8 +34,14 @@ function SnowForecast() {
         <a className="btn btn-small" href={SNOW_FORECAST.page} target="_blank" rel="noreferrer">{w.moreOpen}</a>
       </div>
       <p className="muted small">{w.moreHint}</p>
-      <div className="snow-forecast-frame">
-        <iframe src={SNOW_FORECAST.widget} title={w.moreAria} loading="lazy" scrolling="no" />
+      <div className="snow-forecast-frame" ref={frame} style={{ height: Math.round(WIDGET_H * scale) }}>
+        <iframe
+          src={SNOW_FORECAST.widget}
+          title={w.moreAria}
+          loading="lazy"
+          scrolling="no"
+          style={{ transform: `translateX(-50%) scale(${scale})` }}
+        />
       </div>
     </div>
   );
