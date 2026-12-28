@@ -3,6 +3,9 @@ name: Deploy to GitHub Pages
 on:
   push:
     branches: [main]
+  # Once a day (09:30 in Andorra in winter) to refresh Grandvalira's slope report on the site.
+  schedule:
+    - cron: '30 8 * * *'
   workflow_dispatch:
 
 permissions:
@@ -57,6 +60,9 @@ jobs:
           cache: npm
       - run: npm ci
       - run: npm test
+      # Grandvalira's open km and slopes for the site's card; if the page can't be read the card shows its link only.
+      - run: node tools/grandvalira/report.mjs public/grandvalira.json
+        continue-on-error: true
       - run: npm run build
         env:
           VITE_FIREBASE_API_KEY: ${{ secrets.VITE_FIREBASE_API_KEY || secrets.APIKEY }}

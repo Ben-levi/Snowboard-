@@ -3,6 +3,7 @@ import { flightsOf, nextFlight } from '../lib/flights.js';
 import { myOpenTasks } from '../lib/groups.js';
 import { formatRange } from '../lib/tripInfo.js';
 import FlightsCard, { statusText } from './FlightsCard.jsx';
+import GrandvaliraCard from './GrandvaliraCard.jsx';
 import NotesCard from './NotesCard.jsx';
 import OnMeCard from './OnMeCard.jsx';
 import PeopleCard, { InfoList } from './PeopleCard.jsx';
@@ -84,6 +85,7 @@ export default function HomeView({ tripCode, trip, me, members, groups, teams, m
       </div>
       <div className="col col-side">
         <WeatherCard id="weather" weather={weather} />
+        <GrandvaliraCard id="slopes" />
         <WebcamsCard id="webcams" />
         <FlightsCard id="flights" tripCode={tripCode} trip={trip} me={me} members={members} />
         <NotesCard id="notes" tripCode={tripCode} messages={messages} me={me} members={members} isAdmin={isAdmin} onToast={onToast} />
