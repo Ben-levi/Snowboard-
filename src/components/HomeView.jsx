@@ -1,5 +1,7 @@
 import { t } from '../i18n/he.js';
 import AndorraInfoCard from './AndorraInfoCard.jsx';
+import PaymentsCard from './PaymentsCard.jsx';
+import { googleCalendarUrl, icsHref, tripIcs } from '../lib/calendar.js';
 import { flightsOf, nextFlight } from '../lib/flights.js';
 import { myOpenTasks } from '../lib/groups.js';
 import { formatRange } from '../lib/tripInfo.js';
@@ -15,12 +17,33 @@ import WeatherCard from './WeatherCard.jsx';
 import WebcamsCard from './WebcamsCard.jsx';
 
 const T = t.trip;
-const JUMPS = ['list', 'map', 'town', 'flights', 'weather', 'webcams', 'notes', 'people', 'andorra'];
+const JUMPS = ['list', 'map', 'town', 'flights', 'weather', 'webcams', 'payments', 'notes', 'people', 'andorra'];
 
 const jumpTo = (id) => document.getElementById(id)?.scrollIntoView({ behavior: 'smooth', block: 'start' });
 
+// "Add to calendar" for the trip dates: an .ics file (iPhone, Outlook) and a Google Calendar link.
+function CalendarLinks({ trip, tripCode }) {
+  const info = trip.info ?? {};
+  const event = {
+    uid: `${tripCode}@snow-crew`,
+    title: trip.name,
+    from: info.dateFrom,
+    to: info.dateTo,
+    location: info.lodging ? `${info.lodging}, Andorra` : 'Andorra',
+    url: `${window.location.origin}${window.location.pathname}`,
+  };
+  const ics = tripIcs(event);
+  if (!ics) return null;
+  return (
+    <div className="cal-row">
+      <a className="btn btn-small" href={icsHref(ics)} download={T.calendar.file}>{T.calendar.ics}</a>
+      <a className="btn btn-small btn-quiet" href={googleCalendarUrl(event)} target="_blank" rel="noreferrer">{T.calendar.google}</a>
+    </div>
+  );
+}
+
 // Trip name, dates, the logistics the admin filled in, and what's next for me.
-function TripHeader({ trip, me, groups, isAdmin, onGoAdmin }) {
+function TripHeader({ trip, tripCode, me, groups, isAdmin, onGoAdmin }) {
   const info = trip.info ?? {};
   // My own next flight if I marked one, else the crew's next flight.
   const myFlight = me ? nextFlight(flightsOf(info.flights, me.id)) : null;
@@ -40,6 +63,7 @@ function TripHeader({ trip, me, groups, isAdmin, onGoAdmin }) {
         <div>
           <h1 className="trip-name">{trip.name}</h1>
           {sub && <p className="trip-sub">{sub}</p>}
+          <CalendarLinks trip={trip} tripCode={tripCode} />
         </div>
       </div>
       {(flight || onMe > 0) && (
@@ -76,7 +100,7 @@ function TripHeader({ trip, me, groups, isAdmin, onGoAdmin }) {
 export default function HomeView({ tripCode, trip, me, members, groups, teams, messages, weather, isAdmin, onGoAdmin, onToast }) {
   return (
     <div className="trip-home">
-      <TripHeader trip={trip} me={me} groups={groups} isAdmin={isAdmin} onGoAdmin={onGoAdmin} />
+      <TripHeader trip={trip} tripCode={tripCode} me={me} groups={groups} isAdmin={isAdmin} onGoAdmin={onGoAdmin} />
       <div className="col col-main">
         {me && <OnMeCard id="onme" tripCode={tripCode} trip={trip} me={me} members={members} groups={groups} teams={teams} onJumpTo={jumpTo} />}
         <SharedList id="list" tripCode={tripCode} groups={groups} me={me} members={members} canEdit={Boolean(me) || isAdmin} isAdmin={isAdmin} messages={messages} />
@@ -89,6 +113,7 @@ export default function HomeView({ tripCode, trip, me, members, groups, teams, m
         <GrandvaliraCard id="slopes" />
         <WebcamsCard id="webcams" />
         <FlightsCard id="flights" tripCode={tripCode} trip={trip} me={me} members={members} isAdmin={isAdmin} />
+        <PaymentsCard id="payments" />
         <NotesCard id="notes" tripCode={tripCode} messages={messages} me={me} members={members} isAdmin={isAdmin} onToast={onToast} />
       </div>
       <AndorraInfoCard id="andorra" trip={trip} tripCode={tripCode} isAdmin={isAdmin} onToast={onToast} />

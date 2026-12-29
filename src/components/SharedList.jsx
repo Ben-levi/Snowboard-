@@ -3,6 +3,8 @@ import { t } from '../i18n/he.js';
 import { filterItems, groupItems, groupProgress, listProgress, makeItem, MAX_LABEL, MAX_NOTE, newId, updatedItem } from '../lib/groups.js';
 import { store } from '../lib/store/index.js';
 import { GEAR_INTRO, gearToAdd } from '../data/gearList.js';
+import { usePacked } from '../hooks/usePacked.js';
+import { livePacked, packedId, withPacked } from '../lib/packed.js';
 
 const L = t.trip.list;
 
@@ -45,17 +47,20 @@ function ItemEditor({ item, members, personal, onSave, onRemove, onCancel }) {
   );
 }
 
-function ItemRow({ item, me, members, canEdit, onChange, onRemove }) {
+function ItemRow({ item, me, members, canEdit, onChange, onRemove, onPack }) {
   const [editing, setEditing] = useState(false);
   const mine = Boolean(me) && item.by === me.id;
   const owner = members.find((m) => m.id === item.by);
 
-  // Read only (the live site, for everyone but the admin): the item and its note.
+  // Read only (the live site, for everyone but the admin): the item and its note, with a tick that
+  // only this person sees (done = packed here, src/lib/packed.js).
   if (!canEdit) {
     return (
       <li className={`item-row read-only${item.done ? ' done' : ''}`}>
-        <span className="item-check" aria-hidden>{item.done ? '✓' : '•'}</span>
-        <span className="item-main">
+        <label className="item-check">
+          <input type="checkbox" checked={item.done} onChange={onPack} aria-label={L.packedAria(item.label)} />
+        </label>
+        <span className="item-main" onClick={onPack}>
           <span className="item-label">{item.label}</span>
           {item.note && <span className="item-note">{item.note}</span>}
         </span>
@@ -158,7 +163,7 @@ function GroupHeader({ group, progress, canEdit, onRename, onDelete }) {
   );
 }
 
-function Group({ tripCode, group, filter, me, members, canEdit }) {
+function Group({ tripCode, group, filter, me, members, canEdit, onPack }) {
   const all = groupItems(group);
   const items = filterItems(all, filter, me?.id);
   // Open items first, done ones sink to the bottom.
@@ -187,6 +192,7 @@ function Group({ tripCode, group, filter, me, members, canEdit }) {
             canEdit={canEdit}
             onChange={(patch) => write(item.id, updatedItem(item, patch))}
             onRemove={() => write(item.id, null)}
+            onPack={() => onPack?.(packedId(group.id, item.id))}
           />
         ))}
       </ul>
@@ -264,9 +270,13 @@ function GearImport({ tripCode, groups, messages }) {
   );
 }
 
-export default function SharedList({ tripCode, groups, me, members, canEdit, isAdmin, messages, id }) {
+export default function SharedList({ tripCode, groups: shared, me, members, canEdit, isAdmin, messages, id }) {
   const [filter, setFilter] = useState('all');
   const FILTERS = me ? ['all', 'open', 'mine'] : ['all', 'open'];
+  // Read only: each person ticks what they packed, in this browser only.
+  const { packed, toggle, clear } = usePacked(tripCode);
+  const mine = canEdit ? null : livePacked(shared, packed);
+  const groups = canEdit ? shared : withPacked(shared, mine);
   const progress = listProgress(groups);
   const addGroup = (name) => store.addGroup(tripCode, { name, emoji: '' });
   const shown = groups.filter((g) => filter === 'all' || filterItems(groupItems(g), filter, me?.id).length);
@@ -275,7 +285,9 @@ export default function SharedList({ tripCode, groups, me, members, canEdit, isA
     <section className="card shared-list" id={id}>
       <div className="card-head">
         <h2>{L.title}</h2>
-        {progress.total > 0 && <span className="muted small">{L.progress(progress.done, progress.total)}</span>}
+        {progress.total > 0 && (
+          <span className="muted small">{canEdit ? L.progress(progress.done, progress.total) : L.packedProgress(progress.done, progress.total)}</span>
+        )}
       </div>
       {progress.total > 0 && (
         <span className="progress list-progress" aria-hidden>
@@ -291,7 +303,17 @@ export default function SharedList({ tripCode, groups, me, members, canEdit, isA
           ))}
         </div>
       )}
-      {!canEdit && <p className="muted small">{L.readOnly}</p>}
+      {!canEdit && (
+        <p className="muted small">
+          {L.readOnly} {L.packedHint}
+          {mine.size > 0 && (
+            <>
+              {' '}
+              <button className="btn btn-link btn-inline" onClick={() => window.confirm(L.packedConfirmClear) && clear()}>{L.packedClear}</button>
+            </>
+          )}
+        </p>
+      )}
       {isAdmin && <GearImport tripCode={tripCode} groups={groups} messages={messages} />}
       {!groups.length && canEdit && (
         <div className="list-empty">
@@ -305,7 +327,7 @@ export default function SharedList({ tripCode, groups, me, members, canEdit, isA
       )}
       {groups.length > 0 && !shown.length && <p className="muted small">{L.nothingHere}</p>}
       {shown.map((g) => (
-        <Group key={g.id} tripCode={tripCode} group={g} filter={filter} me={me} members={members} canEdit={canEdit} />
+        <Group key={g.id} tripCode={tripCode} group={g} filter={filter} me={me} members={members} canEdit={canEdit} onPack={canEdit ? undefined : toggle} />
       ))}
       {canEdit && filter === 'all' && <NewGroup onCreate={addGroup} />}
     </section>

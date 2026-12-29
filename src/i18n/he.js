@@ -42,7 +42,19 @@ export const t = {
 
   // The first page: everything the crew shares.
   trip: {
-    jump: { list: 'רשימה', map: 'מפה', town: 'העיירה', flights: 'טיסות', weather: 'מזג אוויר', webcams: 'מצלמות', notes: 'פתקים', people: 'אנשים', andorra: 'סקי באנדורה' },
+    jump: { list: 'רשימה', map: 'מפה', town: 'העיירה', flights: 'טיסות', weather: 'מזג אוויר', webcams: 'מצלמות', notes: 'פתקים', payments: 'מי שילם מה', people: 'אנשים', andorra: 'סקי באנדורה' },
+    calendar: {
+      ics: '📅 הוספה ליומן',
+      google: 'Google Calendar ↗',
+      file: 'andorra-2027.ics',
+    },
+    payments: {
+      title: 'מי שילם מה',
+      text: 'את ההוצאות המשותפות בטיול נרשום ב-Splitwise, והאפליקציה מחשבת מי חייב למי. כדאי להוריד אותה לפני שיוצאים.',
+      iphone: 'להורדה לאייפון',
+      android: 'להורדה לאנדרואיד',
+      web: 'באתר',
+    },
     map: {
       title: 'מפת המסלולים',
       aria: 'מפת המסלולים והמעליות של פאס דה לה קאסה',
@@ -225,6 +237,11 @@ export const t = {
       gearHint: 'מוסיף את הרשימה לפי נושאים, ואת הפתק לחבר׳ה נעוץ. אפשר לערוך אחר כך.',
       gearFailed: 'ההוספה לא הצליחה. נסו לצאת ולהיכנס שוב למצב מנהל.',
       readOnly: 'את הרשימה מעדכן מנהל הטיול.',
+      packedHint: 'סמנו מה כבר ארזתם: הסימון נשמר רק בטלפון שלכם.',
+      packedProgress: (done, total) => `ארזת ${done} מתוך ${total}`,
+      packedAria: (label) => `ארזתי: ${label}`,
+      packedClear: 'ניקוי הסימונים',
+      packedConfirmClear: 'לנקות את כל הסימונים שלך ברשימה?',
       emptyGroup: 'הקבוצה ריקה.',
       nothingHere: 'אין כאן כלום.',
       edit: 'עריכה',
