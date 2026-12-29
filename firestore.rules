@@ -2,7 +2,9 @@ rules_version = '2';
 
 // The site holds one trip, open to anyone with the site's link (clients sign in anonymously).
 // Other trip codes are refused, and new trips can't be created.
-// The admin password is checked in the app (only its hash is stored); these rules only validate shapes.
+// Everyone reads; only the admin writes, except notes (messages), which anyone can add.
+// A browser becomes the admin by writing the salted password ("ALPS26:<password>") to admins/{its uid}:
+// the rules accept it only if its SHA-256 is the trip's adminHash, and no client can read that doc back.
 service cloud.firestore {
   match /databases/{database}/documents {
     function signedIn() {
@@ -12,6 +14,25 @@ service cloud.firestore {
     // The live site holds one trip (src/lib/liveTrip.js): every other trip code is refused.
     function inTrip(code) {
       return signedIn() && code == 'ALPS26';
+    }
+
+    function tripDoc(code) {
+      return get(/databases/$(database)/documents/trips/$(code));
+    }
+
+    function adminDoc(code) {
+      return /databases/$(database)/documents/trips/$(code)/admins/$(request.auth.uid);
+    }
+
+    function hashOf(key) {
+      return hashing.sha256(key).toHexString().lower();
+    }
+
+    // The browser registered the current password (a password change logs out the other browsers).
+    function isAdmin(code) {
+      return inTrip(code)
+        && exists(adminDoc(code))
+        && hashOf(get(adminDoc(code)).data.key) == tripDoc(code).data.adminHash;
     }
 
     function shortString(v, max) {
@@ -83,54 +104,68 @@ service cloud.firestore {
       allow list, delete: if false;
       // The site holds one trip: new trips can't be created from the app (make one in the console if ever needed).
       allow create: if false;
-      allow update: if inTrip(code)
+      allow update: if isAdmin(code)
         && code.matches('^[A-Z0-9-]{3,24}$')
         && validTrip(request.resource.data);
 
+      // Admin proof: only the browser itself writes or reads its own doc, and only with the right password.
+      match /admins/{uid} {
+        allow get: if inTrip(code) && request.auth.uid == uid;
+        allow list: if false;
+        allow create, update: if inTrip(code)
+          && request.auth.uid == uid
+          && request.resource.data.keys().hasOnly(['key', 'at'])
+          && shortString(request.resource.data.key, 200)
+          && hashOf(request.resource.data.key) == tripDoc(code).data.adminHash;
+        allow delete: if inTrip(code) && request.auth.uid == uid;
+      }
+
       match /members/{memberId} {
         allow read: if inTrip(code);
-        allow create, update: if inTrip(code) && validMember(request.resource.data);
-        allow delete: if inTrip(code);
+        allow create, update: if isAdmin(code) && validMember(request.resource.data);
+        allow delete: if isAdmin(code);
       }
 
       match /groups/{groupId} {
         allow read: if inTrip(code);
-        allow create, update: if inTrip(code) && validGroup(request.resource.data);
-        allow delete: if inTrip(code);
+        allow create, update: if isAdmin(code) && validGroup(request.resource.data);
+        allow delete: if isAdmin(code);
       }
 
       match /messages/{messageId} {
         allow read: if inTrip(code);
-        allow create, update: if inTrip(code) && validMessage(request.resource.data);
-        allow delete: if inTrip(code);
+        // Notes: anyone adds one (not pinned); only the admin pins, edits or deletes.
+        allow create: if inTrip(code) && validMessage(request.resource.data) && request.resource.data.pinned == false;
+        allow update: if isAdmin(code) && validMessage(request.resource.data);
+        allow delete: if isAdmin(code);
       }
 
       match /banner/{slideId} {
         allow read: if inTrip(code);
-        allow create, update: if inTrip(code) && validSlide(request.resource.data);
-        allow delete: if inTrip(code);
+        allow create, update: if isAdmin(code) && validSlide(request.resource.data);
+        allow delete: if isAdmin(code);
       }
 
       match /teams/{teamId} {
         allow read: if inTrip(code);
-        allow create, update: if inTrip(code) && validTeam(request.resource.data);
-        allow delete: if inTrip(code);
+        allow create, update: if isAdmin(code) && validTeam(request.resource.data);
+        allow delete: if isAdmin(code);
       }
 
       match /pages/{pageId} {
         allow read: if inTrip(code);
-        allow create, update: if inTrip(code) && validPage(request.resource.data);
-        allow delete: if inTrip(code);
+        allow create, update: if isAdmin(code) && validPage(request.resource.data);
+        allow delete: if isAdmin(code);
       }
 
       match /requests/{requestId} {
         allow read: if inTrip(code);
-        allow create: if inTrip(code)
+        allow create: if isAdmin(code)
           && request.resource.data.keys().hasOnly(['itemId', 'fromId', 'toId', 'message', 'status', 'createdAt', 'updatedAt'])
           && request.resource.data.status == 'pending'
           && request.resource.data.fromId != request.resource.data.toId
           && request.resource.data.message is string && request.resource.data.message.size() <= 200;
-        allow update: if inTrip(code)
+        allow update: if isAdmin(code)
           && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status', 'updatedAt'])
           && request.resource.data.status in ['pending', 'accepted', 'declined', 'cancelled', 'returned'];
         allow delete: if false;

@@ -60,7 +60,7 @@ export default function NotesCard({ tripCode, messages, me, members, isAdmin, on
       <ul className="note-list">
         {sortMessages(messages).map((m) => {
           const author = members.find((x) => x.id === m.by);
-          const canEdit = isAdmin || (m.by && m.by === (me ? me.id : name.trim()));
+          const canEdit = isAdmin || Boolean(me && m.by === me.id);
           return (
             <li key={m.id} className={m.pinned ? 'pinned' : ''}>
               <p>{m.text}</p>

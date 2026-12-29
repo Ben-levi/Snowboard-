@@ -79,7 +79,7 @@ export default function HomeView({ tripCode, trip, me, members, groups, teams, m
       <TripHeader trip={trip} me={me} groups={groups} isAdmin={isAdmin} onGoAdmin={onGoAdmin} />
       <div className="col col-main">
         {me && <OnMeCard id="onme" tripCode={tripCode} trip={trip} me={me} members={members} groups={groups} teams={teams} onJumpTo={jumpTo} />}
-        <SharedList id="list" tripCode={tripCode} groups={groups} me={me} members={members} canEdit={Boolean(me) || isAdmin} />
+        <SharedList id="list" tripCode={tripCode} groups={groups} me={me} members={members} canEdit={Boolean(me) || isAdmin} isAdmin={isAdmin} messages={messages} />
         <SkiMap id="map" />
         <TownMapCard id="town" trip={trip} />
         {me && <PeopleCard id="people" tripCode={tripCode} trip={trip} members={members} me={me} isAdmin={isAdmin} onToast={onToast} />}
@@ -88,7 +88,7 @@ export default function HomeView({ tripCode, trip, me, members, groups, teams, m
         <WeatherCard id="weather" weather={weather} />
         <GrandvaliraCard id="slopes" />
         <WebcamsCard id="webcams" />
-        <FlightsCard id="flights" tripCode={tripCode} trip={trip} me={me} members={members} />
+        <FlightsCard id="flights" tripCode={tripCode} trip={trip} me={me} members={members} isAdmin={isAdmin} />
         <NotesCard id="notes" tripCode={tripCode} messages={messages} me={me} members={members} isAdmin={isAdmin} onToast={onToast} />
       </div>
       <AndorraInfoCard id="andorra" trip={trip} tripCode={tripCode} isAdmin={isAdmin} onToast={onToast} />

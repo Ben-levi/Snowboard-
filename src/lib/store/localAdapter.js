@@ -159,7 +159,10 @@ export function createLocalAdapter() {
 
     // ---- Groups ----
     listenGroups: (code, cb) => listen(code, 'groups', cb),
-    addGroup: async (code, { name, emoji }) => add(code, 'groups', { name, emoji, items: {} }),
+    addGroup: async (code, { name, emoji, items = {} }) => add(code, 'groups', { name, emoji, items }),
+    // Demo mode keeps no rules: any unlocked browser is the admin.
+    registerAdmin: async () => {},
+    isRegisteredAdmin: async () => true,
     updateGroup: async (code, id, value) => patch(code, 'groups', id, value),
 
     async deleteGroup(code, id, memberIds = []) {
