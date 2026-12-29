@@ -72,7 +72,7 @@ function FlightForm({ initial, onSave, onCancel, onDelete, personal = true }) {
   );
 }
 
-function Flight({ flight, me, members, onChange, onDelete }) {
+function Flight({ flight, me, members, canEdit, onChange, onDelete }) {
   const [editing, setEditing] = useState(false);
   const status = flightStatus(flight);
   const people = members.filter((m) => flight.who?.includes(m.id));
@@ -128,14 +128,16 @@ function Flight({ flight, me, members, onChange, onDelete }) {
           </button>
         )}
         <a className="btn btn-small" href={trackUrl(flight.number)} target="_blank" rel="noreferrer">{f.track}</a>
-        <button className="btn btn-small btn-quiet" onClick={() => setEditing(true)}>{t.edit}</button>
+        {canEdit && <button className="btn btn-small btn-quiet" onClick={() => setEditing(true)}>{t.edit}</button>}
       </div>
     </li>
   );
 }
 
 // Flight numbers for the trip, who is on each, and a link to live tracking.
-export default function FlightsCard({ tripCode, trip, me, members, id }) {
+export default function FlightsCard({ tripCode, trip, me, members, isAdmin, id }) {
+  // On the live site only the admin adds and edits flights; in demo mode everyone can.
+  const canEdit = isAdmin || Boolean(me);
   const [adding, setAdding] = useState(false);
   const info = trip.info ?? {};
   const flights = sortFlights(info.flights);
@@ -148,7 +150,7 @@ export default function FlightsCard({ tripCode, trip, me, members, id }) {
     <section className="card flights-card" id={id}>
       <div className="card-head">
         <h2>{f.title}</h2>
-        {!adding && flights.length < MAX_FLIGHTS && (
+        {canEdit && !adding && flights.length < MAX_FLIGHTS && (
           <button className="btn btn-small" onClick={() => setAdding(true)}>{f.add}</button>
         )}
       </div>
@@ -170,6 +172,7 @@ export default function FlightsCard({ tripCode, trip, me, members, id }) {
             flight={fl}
             me={me}
             members={members}
+            canEdit={canEdit}
             onChange={replace}
             onDelete={() => save(flights.filter((x) => x.id !== fl.id))}
           />

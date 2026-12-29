@@ -1,10 +1,14 @@
 // Trip admin password: only its SHA-256 hash (salted with the trip code) is stored on the trip.
-// Checked in the browser, so it keeps honest friends out of the admin panel; it is not real security.
+// Checked in the browser, and on the live site the Firestore rules also check it: a browser can edit only
+// after it writes the password (salted with the trip code) to admins/{its uid}, see firestore.rules.
 
 export const MIN_PASSWORD = 4;
 
+// What gets hashed, and what the browser shows the Firestore rules to prove it knows the password.
+export const adminKeyOf = (code, password) => `${code}:${password}`;
+
 export async function hashPassword(code, password) {
-  const bytes = new TextEncoder().encode(`${code}:${password}`);
+  const bytes = new TextEncoder().encode(adminKeyOf(code, password));
   const digest = await crypto.subtle.digest('SHA-256', bytes);
   return [...new Uint8Array(digest)].map((b) => b.toString(16).padStart(2, '0')).join('');
 }

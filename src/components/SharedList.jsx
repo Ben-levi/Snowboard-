@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { t } from '../i18n/he.js';
 import { filterItems, groupItems, groupProgress, listProgress, makeItem, MAX_LABEL, MAX_NOTE, newId, updatedItem } from '../lib/groups.js';
 import { store } from '../lib/store/index.js';
+import { GEAR_INTRO, gearToAdd } from '../data/gearList.js';
 
 const L = t.trip.list;
 
@@ -220,7 +221,50 @@ function NewGroup({ onCreate }) {
 
 // The crew's shared list, in groups (clothes, ski gear, apartment...). In demo mode anyone can add to it,
 // tick off, take on or annotate items; on the live site only the admin edits it and everyone reads it.
-export default function SharedList({ tripCode, groups, me, members, canEdit, id }) {
+// Adds Ben's gear list (src/data/gearList.js): new groups, missing items, and his note to the crew, pinned.
+async function addGearList(tripCode, groups, messages) {
+  const now = Date.now();
+  const toItems = (items) =>
+    Object.fromEntries(items.map(([label, note = ''], i) => [newId(), { ...makeItem(label, now + i), note }]));
+  for (const g of gearToAdd(groups)) {
+    if (g.groupId) {
+      for (const [itemId, item] of Object.entries(toItems(g.items))) await store.setGroupItem(tripCode, g.groupId, itemId, item);
+    } else {
+      await store.addGroup(tripCode, { name: g.name, emoji: g.emoji, items: toItems(g.items) });
+    }
+  }
+  if (!messages?.some((m) => m.text === GEAR_INTRO)) {
+    const noteId = await store.addMessage(tripCode, { text: GEAR_INTRO, pinned: false });
+    if (noteId) await store.updateMessage(tripCode, noteId, { pinned: true });
+  }
+}
+
+function GearImport({ tripCode, groups, messages }) {
+  const [state, setState] = useState('idle');
+  if (!gearToAdd(groups).length || state === 'done') return null;
+  return (
+    <div className="gear-import">
+      <button
+        className="btn btn-small btn-primary"
+        disabled={state === 'busy'}
+        onClick={async () => {
+          setState('busy');
+          try {
+            await addGearList(tripCode, groups, messages);
+            setState('done');
+          } catch {
+            setState('failed');
+          }
+        }}
+      >
+        {state === 'busy' ? L.gearBusy : L.gearAdd}
+      </button>
+      <span className="muted small">{state === 'failed' ? L.gearFailed : L.gearHint}</span>
+    </div>
+  );
+}
+
+export default function SharedList({ tripCode, groups, me, members, canEdit, isAdmin, messages, id }) {
   const [filter, setFilter] = useState('all');
   const FILTERS = me ? ['all', 'open', 'mine'] : ['all', 'open'];
   const progress = listProgress(groups);
@@ -248,6 +292,7 @@ export default function SharedList({ tripCode, groups, me, members, canEdit, id 
         </div>
       )}
       {!canEdit && <p className="muted small">{L.readOnly}</p>}
+      {isAdmin && <GearImport tripCode={tripCode} groups={groups} messages={messages} />}
       {!groups.length && canEdit && (
         <div className="list-empty">
           <p className="muted">{L.empty}</p>

@@ -4,7 +4,7 @@ import { t } from './i18n/he.js';
 import { GEAR_BY_ID } from './data/gearCatalog.js';
 import { useTrip } from './hooks/useTrip.js';
 import { DEMO_TRIP, store } from './lib/store/index.js';
-import { checkPassword, hashPassword, MIN_PASSWORD } from './lib/admin.js';
+import { checkPassword, hashPassword, MIN_PASSWORD, adminKeyOf } from './lib/admin.js';
 import { canOpenPage, isPageOpen } from './lib/pages.js';
 import { PERSONAL_TABS } from './lib/liveTrip.js';
 import { celebrate } from './lib/celebrate.js';
@@ -100,6 +100,7 @@ function AdminDialog({ tripCode, trip, onUnlock, onClose }) {
             setBusy(true);
             if (hasPassword) {
               if (await checkPassword(tripCode, pw, trip.adminHash)) {
+                await store.registerAdmin(tripCode, adminKeyOf(tripCode, pw)).catch(() => {});
                 onUnlock(trip.adminHash);
                 close();
               } else {
@@ -109,6 +110,7 @@ function AdminDialog({ tripCode, trip, onUnlock, onClose }) {
             } else {
               const adminHash = await hashPassword(tripCode, pw);
               await store.updateTrip(tripCode, { adminHash });
+              await store.registerAdmin(tripCode, adminKeyOf(tripCode, pw)).catch(() => {});
               onUnlock(adminHash);
               close();
             }

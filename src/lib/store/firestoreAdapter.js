@@ -74,6 +74,22 @@ export function createFirestoreAdapter() {
       await setDoc(tripRef(code), { name, adminHash, info: {}, createdAt: now, updatedAt: now });
     },
 
+    // ---- Admin ----
+    // The rules let a browser edit only after it proves the admin password: it writes the salted password
+    // (`code:password`, whose SHA-256 is the trip's adminHash) to admins/{its uid}, a doc no one else can read.
+    async registerAdmin(code, key) {
+      const { user } = await ready;
+      await setDoc(doc(db, 'trips', code, 'admins', user.uid), { key, at: Date.now() });
+    },
+    async isRegisteredAdmin(code) {
+      const { user } = await ready;
+      try {
+        return (await getDoc(doc(db, 'trips', code, 'admins', user.uid))).exists();
+      } catch {
+        return false;
+      }
+    },
+
     listenTrip: (code, cb, onError) => subscribe(tripRef(code), (snap) => cb(snap.exists() ? snap.data() : null), onError),
     updateTrip: (code, data) => patch(tripRef(code), data),
     updateTripInfo: (code, info) => patch(tripRef(code), nested('info', info)),
@@ -98,7 +114,7 @@ export function createFirestoreAdapter() {
 
     // ---- Groups ----
     listenGroups: (code, cb, onError) => listen(col(code, 'groups'), cb, onError),
-    addGroup: (code, { name, emoji }) => add(col(code, 'groups'), { name, emoji, items: {} }),
+    addGroup: (code, { name, emoji, items = {} }) => add(col(code, 'groups'), { name, emoji, items }),
     updateGroup: (code, id, data) => patch(ref(code, 'groups', id), data),
 
     // Deletes the group and takes its members out of it.

@@ -121,6 +121,19 @@ export function useTrip() {
   const me = store.mode === 'demo' ? members?.find((m) => m.id === meId) ?? null : null;
   const isAdmin = isAdminSession(trip, adminToken);
 
+  // On the live site an admin session must also be registered with the rules (store.registerAdmin);
+  // one from before that (or from another password) is dropped, so the admin logs in again.
+  useEffect(() => {
+    if (!isAdmin || !tripCode || store.mode === 'demo') return undefined;
+    let live = true;
+    store.isRegisteredAdmin(tripCode).then((ok) => {
+      if (live && !ok) setAdmin(null);
+    });
+    return () => {
+      live = false;
+    };
+  }, [isAdmin, tripCode, setAdmin]);
+
   return {
     tripCode, trip, members, requests, groups, messages, banner, teams, pages, me, meId, isAdmin, error,
     joinTrip, leaveTrip, chooseMe, setAdmin,

@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { t } from '../i18n/he.js';
 import { MEMBER_FIELDS, TRIP_FIELDS } from '../data/infoFields.js';
-import { hashPassword, MIN_PASSWORD } from '../lib/admin.js';
+import { adminKeyOf, hashPassword, MIN_PASSWORD } from '../lib/admin.js';
 import { newId } from '../lib/groups.js';
 import { sortMessages } from '../lib/tripInfo.js';
 import { MAX_TEXT, MAX_TITLE, moveSlide, nextOrder, sortSlides } from '../lib/banner.js';
@@ -340,8 +340,10 @@ function PasswordSection({ tripCode, onChanged, onToast }) {
           e.preventDefault();
           if (pw.length < MIN_PASSWORD || pw !== pw2) return;
           const adminHash = await hashPassword(tripCode, pw);
-          onChanged(adminHash);
+          // The rules check the change against the old password, then this browser registers the new one.
           await store.updateTrip(tripCode, { adminHash });
+          await store.registerAdmin(tripCode, adminKeyOf(tripCode, pw)).catch(() => {});
+          onChanged(adminHash);
           setPw('');
           setPw2('');
           onToast(t.admin.passwordChanged);
